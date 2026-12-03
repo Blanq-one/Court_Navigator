@@ -171,7 +171,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 
 /* learn */
 .search{display:flex;gap:.5rem;margin:0 0 1rem}
-input[type=text],input[type=tel],input[type=date],input[type=search]{font:inherit;font-size:max(16px,1rem);min-height:48px;padding:.5rem .8rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);width:100%}
+input[type=text],input[type=tel],input[type=date],input[type=search],input[type=email]{font:inherit;font-size:max(16px,1rem);min-height:48px;padding:.5rem .8rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);width:100%}
 label.field{display:block;font-weight:700;margin:0 0 .3rem}
 .hint{color:var(--muted);font-size:.95rem;margin:.2rem 0 .8rem}
 details.topic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 .6rem}
@@ -191,7 +191,7 @@ dl.gloss dd{margin:0}
 /* my case: larger text and targets */
 #v-my-case{font-size:1.15rem}
 #v-my-case .hint{font-size:1rem}
-#v-my-case input[type=text],#v-my-case input[type=tel],#v-my-case input[type=date]{min-height:56px}
+#v-my-case input[type=text],#v-my-case input[type=tel],#v-my-case input[type=date],#v-my-case input[type=email]{min-height:56px}
 .what-is summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 .what-is p{margin:.1rem 0 .6rem}
 .legal-link{margin:.8rem 0 1rem}
@@ -305,7 +305,7 @@ footer.site a,.legal-link a{display:inline-flex;align-items:center;min-height:48
 
 <div class="proto" role="note">
   <div class="wrap"><strong>Class prototype.</strong>
-  <span>Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service that matches them to an approved answer. Don’t enter your name, address, or case number.</span></div>
+  <span>Student project, not run by any court. Information only, not legal advice. Nothing is saved unless you sign in to keep your plan. Questions you type are sent to an AI service that matches them to an approved answer. Don’t enter your name, address, or case number.</span></div>
 </div>
 
 <header class="site">
@@ -483,6 +483,7 @@ footer.site a,.legal-link a{display:inline-flex;align-items:center;min-height:48
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -513,7 +514,7 @@ $('#srcList').innerHTML=Object.keys(SOURCES).map(function(k){var s=SOURCES[k];re
 document.addEventListener('click',function(e){var b=e.target.closest('button.src');if(!b)return;var k=b.getAttribute('data-src');toast(k+': '+SOURCES[k].t,6000)});
 
 /* ---------- state ---------- */
-var state={signedIn:false,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],docs:{},share:false,step:1,reviewed:{},editing:false};
+var state={demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],docs:{},share:false,step:1,reviewed:{},editing:false};
 var DOCS=[
   {id:'lease',label:'My lease',what:'Your signed rental agreement. If you can’t find it, ask your landlord for a copy in writing.'},
   {id:'ledger',label:'Rent payment records or ledger',what:'Receipts, bank or app records, or your landlord’s rent record showing what you paid and when.'},
@@ -614,27 +615,6 @@ function opt(type,name,val,checked,label){
 }
 function renderCase(){
   var el=$('#caseBody');
-  if(!state.signedIn){
-    el.innerHTML='<div class="panel" style="max-width:34rem"><h2>Sign in to save your case</h2>'+
-      '<p>Use your phone number. No password. Your information stays private to you.</p>'+
-      '<form id="signForm"><label class="field" for="nm">First name (optional)</label><input id="nm" type="text" placeholder="For example: Jordan" autocomplete="given-name" style="margin-bottom:.8rem">'+
-      '<label class="field" for="ph">Mobile number</label><input id="ph" type="tel" inputmode="tel" placeholder="(260) 555-0123" autocomplete="tel">'+
-      '<div id="codeBox" hidden style="margin-top:.8rem"><label class="field" for="cd">Code from the text message</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="4 digits"><p class="hint">Prototype only: type any 4 digits.</p></div>'+
-      '<div class="row"><button class="btn primary" type="submit" id="signBtn">Send me a code</button></div></form></div>'+
-      '<div class="notice info" style="max-width:34rem;margin-top:1rem" role="note"><p><strong>Presenting? Skip sign-in.</strong> Load a sample tenant, Jordan, with a hearing coming up, a few things in the way, and some documents already gathered.</p><p><button class="btn small primary" type="button" id="loadDemo" style="margin-top:.5rem">Load Jordan’s demo case</button></p></div>';
-    $('#loadDemo').addEventListener('click',loadDemo);
-    $('#signForm').addEventListener('submit',function(e){
-      e.preventDefault();
-      if($('#codeBox').hidden){
-        if($('#ph').value.replace(/\D/g,'').length<7){toast('Enter your phone number first');$('#ph').focus();return}
-        $('#codeBox').hidden=false;$('#signBtn').textContent='Check code';$('#cd').focus();toast('Code sent (simulated)');
-      }else{
-        if($('#cd').value.replace(/\D/g,'').length<4){toast('Enter the 4-digit code');$('#cd').focus();return}
-        state.signedIn=true;state.name=$('#nm').value.trim()||'Jordan';state.phone=$('#ph').value;state.step=1;renderCase();
-      }
-    });
-    return;
-  }
   var s=state.step,total=4,bar='';
   if(s<=total&&!state.editing){bar='<div class="progress" aria-hidden="true">'+[1,2,3,4].map(function(n){return '<i class="'+(n<=s?'on':'')+'"></i>'}).join('')+'</div>'}
   var h='<div class="panel" style="max-width:52rem">';
@@ -669,7 +649,9 @@ function renderCase(){
     h=h.replace(/<div class="row">(?:(?!<div class="row">)[\s\S])*<\/div><\/form>$/,'<div class="row"><button class="btn primary" type="submit">Save and back to my plan</button><button class="btn" type="button" data-cancel>Cancel</button></div></form>');
   }
   h+='</div>';
+  if(s===1&&!state.editing)h+='<div class="notice info" id="demoNotice"'+(demoHidden()?' hidden':'')+' style="max-width:34rem;margin-top:1rem" role="note"><p><strong>Presenting? Skip the questions.</strong> Load a sample tenant, Jordan, with a hearing coming up, a few things in the way, and some documents already gathered.</p><p><button class="btn small primary" type="button" id="loadDemo" style="margin-top:.5rem">Load Jordan’s demo case</button></p></div>';
   el.innerHTML=h;
+  var ld=$('#loadDemo');if(ld)ld.addEventListener('click',loadDemo);
   var f=$('#stepForm');
   if(f){
     f.addEventListener('submit',function(e){
@@ -678,6 +660,7 @@ function renderCase(){
       if(s===2&&state.situation!=='notice'){state.hearing=$('#hd').value;state.unknownDate=$('#unk').checked}
       if(s===3){state.barriers=$$('input[name=bar]:checked',f).map(function(i){return i.value})}
       if(s===4){state.docs={};$$('input[name=doc]:checked',f).forEach(function(i){state.docs[i.value]=true});state.share=$('#shr').checked}
+      state.demo=false;schedSave();
       if(state.editing){state.editing=false;state.step=5;renderCase();window.scrollTo(0,0);toast('Saved. Your plan is updated');return}
       state.step=s+1;renderCase();window.scrollTo(0,0);
     });
@@ -688,14 +671,16 @@ function renderCase(){
     var a=b.getAttribute('data-act');
     if(a==='ask'){location.hash='#ask'}
     if(a==='ics'){downloadIcs()}
-    if(a==='share'){state.share=!state.share;renderCase();toast(state.share?'Sharing is on':'Sharing is off')}
-    if(a==='signout'){state.signedIn=false;state.editing=false;renderCase()}
+    if(a==='share'){state.share=!state.share;schedSave();renderCase();toast(state.share?'Sharing is on':'Sharing is off')}
   })});
+  if(ACCOUNTS)bindAcct();
   $$('[data-edit]').forEach(function(b){b.addEventListener('click',function(){state.editing=true;state.step=+b.getAttribute('data-edit');renderCase();window.scrollTo(0,0)})});
   var first=$('legend',el)||$('h2',el);
 }
 function isoIn(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadDemo(){
+  if(demoHidden())return;
+  clearTimeout(acct.timer);state.demo=true;
   state.signedIn=true;state.name='Jordan';state.phone='(260) 555-0123';
   state.situation='papers';state.hearing=isoIn(6);state.unknownDate=false;
   state.barriers=['work','ride','confused'];
@@ -739,7 +724,7 @@ function downloadIcs(){
   toast('Calendar file downloaded');
 }
 function planHTML(){
-  var h='<h2>Your plan, '+esc(state.name)+'</h2>';
+  var h='<h2>Your plan'+(state.name?', '+esc(state.name):'')+'</h2>';
   var sit=SITUATIONS[state.situation]||'You haven’t told us yet';
   h+='<p><strong>Where you are:</strong> '+esc(sit)+'.</p>';
   if(state.hearing){
@@ -762,6 +747,7 @@ function planHTML(){
   }
   h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag '+(y?'ok':'warn')+'">'+(y?'I have it':'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
+  if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with the court clerk: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'The clerk’s office can see your hearing date, your document checklist, and what might get in your way.':'Nobody at the court can see your information.')+'</p></div>';
   var ans=[
     ['What you got',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
@@ -770,8 +756,248 @@ function planHTML(){
     ['Documents and sharing',docCount()+' of '+DOCS.length+' documents. Sharing with the clerk: '+(state.share?'On':'Off'),4]
   ];
   h+='<h3>Your answers</h3><p class="hint">Change any one answer. You won’t have to answer the others again.</p><ul class="answers">'+ans.map(function(a){return '<li><span><span class="q">'+a[0]+'</span><span class="a">'+esc(a[1])+'</span></span><button class="btn small" type="button" data-edit="'+a[2]+'" aria-label="Change: '+esc(a[0])+'">Change</button></li>'}).join('')+'</ul>';
-  h+='<div class="row"><button class="btn primary" data-act="ask" type="button">Ask the assistant a question</button><button class="btn" data-act="share" type="button">'+(state.share?'Stop sharing':'Share with the clerk')+'</button><button class="btn quiet" data-act="signout" type="button">Sign out</button></div>';
+  h+='<div class="row"><button class="btn primary" data-act="ask" type="button">Ask the assistant a question</button><button class="btn" data-act="share" type="button">'+(state.share?'Stop sharing':'Share with the clerk')+'</button></div>';
   return h;
+}
+
+/* ---------- optional accounts (Supabase) ----------
+   Everything here is off unless config.js has both values. Guests never touch any of it. */
+var CFG=window.CN_CONFIG||{};
+var ACCOUNTS=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
+var SB_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+var SB_SRI='sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O';
+var PENDING_KEY='cn-pending';
+var acct={sb:null,user:null,token:'',reminders:false,err:false,sent:false,sendErr:'',conflict:null,fromLink:false,timer:0};
+
+/* the only things we ever store about a plan */
+function planRow(){
+  return {situation:state.situation||null,hearing_date:state.hearing||null,barriers:state.barriers.slice(),
+    docs:DOCS.filter(function(d){return state.docs[d.id]}).map(function(d){return d.id}),share:!!state.share};
+}
+/* the demo buttons show only when signed out, or when accounts are not configured */
+function demoHidden(){return ACCOUNTS&&!!acct.user}
+function refreshDemo(){
+  var h=demoHidden(),n=$('#demoNotice'),b=$('#loadDemo2');
+  if(n)n.hidden=h;
+  if(b&&b.parentNode)b.parentNode.hidden=h;
+}
+function hearingOk(){return !!state.hearing&&daysUntil(state.hearing)>=0}
+function withTimeout(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
+
+/* the plan waits here while the person opens the email link (sessionStorage as asked; a copy in
+   localStorage too, because the link often opens in a new tab, which has its own sessionStorage) */
+function putPending(plan,reminders){
+  var j=JSON.stringify({t:Date.now(),plan:plan,reminders:!!reminders}); /* the plan answers only, never the email address */
+  try{sessionStorage.setItem(PENDING_KEY,j)}catch(e){}
+  try{localStorage.setItem(PENDING_KEY,j)}catch(e){}
+}
+var PENDING_MS=60*60*1000; /* a copy older than 60 minutes is ignored and removed */
+function readPending(store){
+  var j=null;
+  try{j=window[store].getItem(PENDING_KEY)}catch(e){return null}
+  if(!j)return null;
+  try{var o=JSON.parse(j),age=Date.now()-o.t;if(o&&o.plan&&typeof o.t==='number'&&age>=0&&age<PENDING_MS)return o}catch(e){}
+  try{window[store].removeItem(PENDING_KEY)}catch(e){}
+  return null;
+}
+function getPending(){var a=readPending('sessionStorage'),b=readPending('localStorage');return a||b}
+function clearPending(){
+  try{sessionStorage.removeItem(PENDING_KEY)}catch(e){}
+  try{localStorage.removeItem(PENDING_KEY)}catch(e){}
+}
+
+/* load a saved or pending plan into the page, keeping only values the page knows */
+function applyRow(r){
+  r=r||{};
+  state.situation=SITUATIONS.hasOwnProperty(r.situation)?r.situation:'';
+  state.hearing=/^\d{4}-\d{2}-\d{2}$/.test(r.hearing_date||'')?r.hearing_date:'';
+  state.unknownDate=false;
+  state.barriers=(Array.isArray(r.barriers)?r.barriers:[]).filter(function(b){return BARRIERS.some(function(x){return x.id===b})});
+  state.docs={};
+  (Array.isArray(r.docs)?r.docs:[]).forEach(function(d){if(DOCS.some(function(x){return x.id===d}))state.docs[d]=true});
+  state.share=r.share===true;
+  state.demo=false;
+  state.step=state.situation?5:1;state.editing=false;
+}
+
+/* saving */
+function buildUpsert(){
+  var rem=acct.reminders&&hearingOk();acct.reminders=rem;
+  var row=planRow();row.user_id=acct.user.id;row.reminders_on=rem;row.updated_at=new Date().toISOString();
+  return row;
+}
+function savePlanNow(){
+  if(!acct.sb||!acct.user||acct.conflict||state.demo)return Promise.resolve(false);
+  return withTimeout(acct.sb.from('plans').upsert(buildUpsert(),{onConflict:'user_id'}),10000).then(function(r){
+    if(r&&r.error)throw r.error;
+    clearPending();acct.err=false;updateAcctStatus();return true;
+  }).catch(function(){acct.err=true;updateAcctStatus();return false});
+}
+/* update the status text in place, so keyboard focus is never lost */
+function msgHTML(){return 'Signed in as <strong>'+esc(acct.user.email)+'</strong>. '+(acct.err?'We couldn’t save just now. Your plan is still on this page.':'Your plan is saved.')}
+function updateAcctStatus(){
+  var m=$('#acctMsg');if(m&&acct.user)m.innerHTML=msgHTML();
+  var r=$('#acctRemLine');if(r)r.textContent=remLine();
+}
+function schedSave(){
+  if(!acct.user||acct.conflict||state.demo)return;
+  clearTimeout(acct.timer);acct.timer=setTimeout(savePlanNow,800);
+}
+
+/* the "Save your plan and get reminders" section of the plan page */
+function nextEmail(){
+  var H=parseDate(state.hearing);
+  var c=[addDays(H,-7),addDays(H,-1),H].filter(function(d){return d>=TODAY})[0];
+  return c?fmt(c):'';
+}
+function remLine(){
+  if(!hearingOk())return 'Add a hearing date to get reminders.';
+  return acct.reminders?'Reminders are on. Your next email is on '+nextEmail()+'.':'Reminders are off.';
+}
+function acctInner(){
+  var h='<h3 id="h-acct">Save your plan and get reminders</h3>'+
+    '<p>You don’t need an account to use this site. If you want to keep this plan and get email reminders, enter your email and we will send you a sign-in link.</p>';
+  if(!acct.user){
+    if(acct.sent){
+      h+='<div class="notice ok" role="status"><p>Check your email for the link. You can close this page.</p></div>'+
+        '<p><button class="btn small quiet" type="button" id="acctAgain">Use a different email</button></p>';
+    }else{
+      h+='<form id="acctForm"><label class="field" for="acctEmail">Email</label>'+
+        '<input id="acctEmail" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">'+
+        '<label class="opt" style="margin-top:.7rem"><input type="checkbox" id="acctRem"><span>Email me reminders about my hearing (a week before, the day before, and the morning of). The emails never include case details.</span></label>'+
+        '<div class="row"><button class="btn primary" type="submit" id="acctBtn">Email me a sign-in link</button></div>'+
+        '<p class="hint" id="acctMsg" role="status">'+esc(acct.sendErr)+'</p></form>';
+    }
+  }else{
+    if(acct.conflict){
+      h+='<div class="notice info" role="group" aria-label="Choose a plan"><div><p><strong>Use your saved plan or replace it with this one?</strong></p>'+
+        '<div class="row"><button class="btn small" type="button" id="useSaved">Use my saved plan</button><button class="btn small primary" type="button" id="useThis">Replace it with this one</button></div></div></div>';
+    }
+    h+='<p role="status" id="acctMsg">'+msgHTML()+'</p>'+
+      '<label class="opt"><input type="checkbox" id="acctRemSw"'+(acct.reminders&&hearingOk()?' checked':'')+(hearingOk()?'':' disabled')+'><span>Reminders: email me a week before, the day before, and the morning of my hearing</span></label>'+
+      '<p class="hint" id="acctRemLine" role="status">'+esc(remLine())+'</p>'+
+      '<div class="row"><button class="btn" type="button" id="acctOut">Sign out</button><button class="btn" type="button" id="acctDel">Delete my account and data</button></div>';
+  }
+  h+='<p class="hint legal-link"><a href="#privacy" id="privLink">What we save</a></p>'+
+    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you got, your hearing date, what might get in the way, and which documents you have. We never save your chat. Reminder emails never include case details. You can delete everything at any time.</p></div></details>';
+  return h;
+}
+function renderAcct(){
+  refreshDemo();
+  var b=$('#acctBox');if(!b)return;
+  b.innerHTML=acctInner();bindAcct();
+}
+function bindAcct(){
+  var f=$('#acctForm');
+  if(f)f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var em=$('#acctEmail');
+    if(!em.value.trim()||!em.checkValidity()){toast('Enter your email first');em.focus();return}
+    if(!acct.sb){acct.sendErr='We couldn’t send the link just now. Please try again in a moment.';renderAcct();return}
+    if(!state.demo)putPending(planRow(),$('#acctRem').checked);
+    $('#acctBtn').disabled=true;
+    withTimeout(acct.sb.auth.signInWithOtp({email:em.value.trim(),options:{emailRedirectTo:location.origin+location.pathname}}),15000).then(function(r){
+      if(r&&r.error)throw r.error;
+      acct.sent=true;acct.sendErr='';renderAcct();
+    }).catch(function(){
+      clearPending();acct.sendErr='We couldn’t send the link just now. Please try again in a moment.';renderAcct();
+    });
+  });
+  var ag=$('#acctAgain');if(ag)ag.addEventListener('click',function(){clearPending();acct.sent=false;renderAcct()});
+  var pl=$('#privLink');if(pl)pl.addEventListener('click',function(e){e.preventDefault();var d=$('#privacy');d.open=true;d.scrollIntoView();$('summary',d).focus()});
+  var sw=$('#acctRemSw');
+  if(sw)sw.addEventListener('change',function(){
+    if(sw.checked&&!hearingOk()){sw.checked=false;return}
+    acct.reminders=sw.checked;updateAcctStatus();savePlanNow();
+  });
+  var us=$('#useSaved');
+  if(us)us.addEventListener('click',function(){
+    var c=acct.conflict;applyRow(c.row);acct.reminders=c.row.reminders_on===true&&hearingOk();
+    clearPending();acct.conflict=null;renderCase();toast('Your saved plan is loaded');
+  });
+  var ut=$('#useThis');
+  if(ut)ut.addEventListener('click',function(){
+    var c=acct.conflict;applyRow(c.pend.plan);acct.reminders=c.pend.reminders===true&&hearingOk();
+    acct.conflict=null;savePlanNow().then(function(ok){if(ok)clearPending()});renderCase();toast('Your plan is saved');
+  });
+  var so=$('#acctOut');
+  if(so)so.addEventListener('click',function(){
+    clearTimeout(acct.timer);clearPending();
+    acct.user=null;acct.token='';acct.conflict=null;acct.err=false;acct.reminders=false;renderAcct();
+    try{acct.sb.auth.signOut()}catch(e){}
+    toast('Signed out. Your plan stays on this page.');
+  });
+  var dl=$('#acctDel');
+  if(dl)dl.addEventListener('click',function(){
+    if(!window.confirm('Delete your account and your saved plan? This cannot be undone.'))return;
+    dl.disabled=true;
+    fetch('/.netlify/functions/delete-account',{method:'POST',headers:{Authorization:'Bearer '+acct.token}}).then(function(res){
+      if(!res.ok)throw new Error('delete failed');
+      clearTimeout(acct.timer);
+      try{acct.sb.auth.signOut({scope:'local'})}catch(e){}
+      resetAll();
+      toast('Your account and saved plan are deleted.',8000);
+    }).catch(function(){dl.disabled=false;toast('We couldn’t delete your account just now. Please try again.',6000)});
+  });
+}
+
+/* sign-in, sign-out and delete */
+function showPlan(open){
+  if(open&&location.hash!=='#my-case'){location.hash='#my-case';return}
+  if(!$('#v-my-case').hidden)renderCase();
+}
+function loadAfterSignIn(){
+  var link=acct.fromLink;acct.fromLink=false;
+  withTimeout(acct.sb.from('plans').select('*').eq('user_id',acct.user.id).maybeSingle(),10000).then(function(r){
+    if(r&&r.error)throw r.error;
+    var row=r&&r.data,pend=getPending();
+    if(pend){
+      applyRow(pend.plan);acct.reminders=pend.reminders===true&&hearingOk();
+      if(row){acct.conflict={row:row,pend:pend}}
+      else{savePlanNow().then(function(ok){if(ok)clearPending()})}
+      showPlan(true);
+    }else if(row){
+      applyRow(row);acct.reminders=row.reminders_on===true&&hearingOk();showPlan(link);
+    }else{showPlan(link)}
+    renderAcct();
+  }).catch(function(){acct.err=true;renderAcct()});
+}
+function onAuth(ev,session){
+  if(ev==='SIGNED_OUT'||(ev==='INITIAL_SESSION'&&!session)){
+    acct.user=null;acct.token='';acct.conflict=null;renderAcct();return;
+  }
+  if(!session)return;
+  acct.token=session.access_token;
+  if(ev!=='SIGNED_IN'&&ev!=='INITIAL_SESSION')return;
+  var same=acct.user&&acct.user.id===session.user.id;
+  acct.user={id:session.user.id,email:session.user.email||''};
+  refreshDemo();
+  if(same){renderAcct();return}
+  loadAfterSignIn();
+}
+function resetAll(){
+  state.name='';state.phone='';state.situation='';state.hearing='';state.unknownDate=false;state.barriers=[];state.docs={};
+  state.share=false;state.demo=false;state.step=1;state.editing=false;state.reviewed={};
+  log=[];selected=null;clearPending();
+  acct.user=null;acct.token='';acct.conflict=null;acct.err=false;acct.reminders=false;acct.sent=false;
+  if(!$('#v-my-case').hidden)renderCase();
+  if(!$('#v-ask').hidden)renderAsk();
+}
+function initAccounts(){
+  if(!ACCOUNTS)return;
+  getPending(); /* removes any copy older than 60 minutes */
+  var q=location.hash+location.search;
+  acct.fromLink=/access_token=|[?&]code=|type=magiclink/.test(q);
+  if(/error_code=|error_description=/.test(q))toast('That sign-in link didn’t work or has expired. Please ask for a new one.',8000);
+  var s=document.createElement('script');
+  s.src=SB_SRC;s.integrity=SB_SRI;s.crossOrigin='anonymous';s.async=true;
+  s.onload=function(){
+    if(!window.supabase||!window.supabase.createClient)return;
+    try{acct.sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY)}catch(e){return}
+    /* run our own work outside the callback, as supabase-js asks */
+    acct.sb.auth.onAuthStateChange(function(ev,session){setTimeout(function(){onAuth(ev,session)},0)});
+  };
+  document.head.appendChild(s);
 }
 
 /* ---------- assistant ---------- */
@@ -904,7 +1130,7 @@ function checkOff(q){
   var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
   if(have){
     var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
-    if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});
+    if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});schedSave();
       var p=[],miss=DOCS.filter(function(d){return !state.docs[d.id]});
       p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
       if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
@@ -969,6 +1195,7 @@ function renderAsk(){
   $('#chips').innerHTML=SUGGEST.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('');
   $$('#chips [data-q], #demoScript [data-q]').forEach(function(b){b.onclick=function(){ask(b.getAttribute('data-q'))}});
   var ld=$('#loadDemo2');if(ld)ld.onclick=loadDemo;
+  refreshDemo();
 }
 var busy=false;
 var AI_NOTE='These answers are in English for now. Ask the court clerk about interpreter help.';
@@ -1130,7 +1357,7 @@ $('#a11yClose').addEventListener('click',function(){closeA11y(true)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!a11yPanel.hidden){closeA11y(true)}});
 document.addEventListener('click',function(e){if(!a11yPanel.hidden&&!a11yPanel.contains(e.target)&&!a11yBtn.contains(e.target))closeA11y(false)});
 /* while typing on a phone, hide the tab bar and pill so the on-screen keyboard has room */
-var TYPEABLE='input[type=text],input[type=tel],input[type=search],input[type=date]';
+var TYPEABLE='input[type=text],input[type=tel],input[type=search],input[type=date],input[type=email]';
 document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(TYPEABLE))root.classList.add('typing')});
 document.addEventListener('focusout',function(e){if(e.target.matches&&e.target.matches(TYPEABLE))root.classList.remove('typing')});
 
@@ -1156,6 +1383,7 @@ if(/(?:^|[?&])from=qr(?:&|$)/.test(location.search)){var qw=$('#qrWelcome');if(q
 window.addEventListener('hashchange',route);
 if(!location.hash)history.replaceState(null,'','#learn');
 route();
+initAccounts();
 })();
 </script>
 </body>

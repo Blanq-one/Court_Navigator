@@ -7,6 +7,8 @@ const assert = require('node:assert/strict');
 const { handler } = require('../netlify/functions/chat.js');
 const INTENTS = require('../netlify/functions/intents.js');
 
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
 let ipCount = 0;
 function event(body, opts) {
   opts = opts || {};
@@ -19,24 +21,34 @@ function event(body, opts) {
 const ask = function (text) { return { messages: [{ role: 'user', text: text }] }; };
 const parse = function (res) { return JSON.parse(res.body); };
 
-// Mock fetch that returns a model response with the given text, and records calls.
-function mockModel(text, opts) {
-  opts = opts || {};
+// A Groq-shaped response.
+function groqReply(content, status) {
+  status = status || 200;
+  return {
+    ok: status < 300, status: status,
+    json: async function () { return { choices: [{ message: { role: 'assistant', content: content } }] }; }
+  };
+}
+function groqError(status, message) {
+  return { ok: false, status: status, json: async function () { return { error: { message: message || 'error', type: 'invalid_request_error' } }; } };
+}
+
+// Mock fetch: each call gets the next response in the list (the last one repeats). Records calls.
+function mockFetch(responses) {
   const calls = [];
   global.fetch = async function (url, init) {
-    calls.push({ url: url, init: init });
-    return {
-      ok: opts.status ? opts.status < 300 : true,
-      status: opts.status || 200,
-      json: async function () { return { content: [{ type: 'text', text: text }] }; }
-    };
+    calls.push({ url: url, init: init, body: init && init.body ? JSON.parse(init.body) : null });
+    const r = responses[Math.min(calls.length - 1, responses.length - 1)];
+    if (r instanceof Error) throw r;
+    return r;
   };
   return calls;
 }
+const route = function (intent, language) { return JSON.stringify({ intent: intent, language: language || 'en' }); };
 
 test.beforeEach(function (t) {
-  process.env.ANTHROPIC_API_KEY = 'test-key-not-real';
-  delete process.env.CHAT_MODEL;
+  process.env.GROQ_API_KEY = 'test-key-not-real';
+  delete process.env.GROQ_MODEL;
   t.mock.method(console, 'log', function () {});
 });
 
@@ -52,7 +64,7 @@ test('only POST is allowed', async function () {
 });
 
 test('bad input gets 400', async function () {
-  mockModel('{}');
+  mockFetch([groqReply('{}')]);
   for (const bad of ['not json', {}, { messages: [] }, { messages: 'hi' }, { messages: [{ role: 'user' }] },
     { messages: [{ role: 'system', text: 'x' }] }, { messages: [{ role: 'assistant', text: 'x' }] },
     { messages: [{ role: 'user', text: 'hi' }], extra: 1 }]) {
@@ -62,7 +74,7 @@ test('bad input gets 400', async function () {
 });
 
 test('too many messages or text over 500 characters gets 400', async function () {
-  mockModel('{}');
+  mockFetch([groqReply('{}')]);
   const long = await handler(event(ask('a'.repeat(501))));
   assert.equal(long.statusCode, 400);
   const many = { messages: [] };
@@ -72,90 +84,147 @@ test('too many messages or text over 500 characters gets 400', async function ()
 });
 
 test('rate limit returns 429 after 20 requests in the window', async function () {
-  mockModel(JSON.stringify({ intent: 'hearing', language: 'en' }));
+  mockFetch([groqReply(route('hearing'))]);
   const ip = '203.0.113.9';
   for (let i = 0; i < 20; i++) assert.equal((await handler(event(ask('hearing'), { ip: ip }))).statusCode, 200);
   assert.equal((await handler(event(ask('hearing'), { ip: ip }))).statusCode, 429);
 });
 
-test('unknown intent returns fallback', async function () {
-  mockModel(JSON.stringify({ intent: 'tell_a_joke', language: 'en' }));
-  assert.deepEqual(parse(await handler(event(ask('joke')))), { fallback: true });
+test('valid reply returns the intent and language', async function () {
+  const calls = mockFetch([groqReply(route('miss', 'es'))]);
+  const res = await handler(event(ask('Dime que pasa si no voy a la corte')));
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(parse(res), { intent: 'miss', language: 'es', fallback: false });
+  assert.equal(res.headers['Access-Control-Allow-Origin'], undefined);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, GROQ_URL);
+  assert.equal(calls[0].init.method, 'POST');
+});
+
+test('request: Bearer key, default model, temperature 0, JSON mode, system prompt then the question', async function () {
+  const calls = mockFetch([groqReply(route('hearing'))]);
+  await handler(event({ messages: [{ role: 'user', text: 'first' }, { role: 'user', text: 'What happens at my hearing?' }] }));
+  const c = calls[0];
+  assert.equal(c.init.headers.Authorization, 'Bearer test-key-not-real');
+  assert.equal(c.init.headers['Content-Type'], 'application/json');
+  assert.equal(c.body.model, 'llama-3.3-70b-versatile');
+  assert.equal(c.body.temperature, 0);
+  assert.deepEqual(c.body.response_format, { type: 'json_object' });
+  assert.equal(c.body.messages[0].role, 'system');
+  assert.ok(c.body.messages[0].content.includes('Reply with ONLY JSON'));
+  ['- crisis:', '- urgent:', '- danger:', '- not_covered:'].forEach(function (s) { assert.ok(c.body.messages[0].content.includes(s), s); });
+  assert.ok(c.body.messages[0].content.includes('whenever they plausibly apply, even if the message is short or in another language'));
+  assert.ok(c.body.messages.slice(1).every(function (m) { return m.role === 'user'; }));
+  assert.ok(c.body.messages.slice(1).map(function (m) { return m.content; }).join('\n').includes('What happens at my hearing?'));
+  assert.ok(c.init.signal instanceof AbortSignal);
+});
+
+test('the request never contains a token-limit parameter', async function () {
+  const calls = mockFetch([groqError(400, 'response_format is not supported'), groqReply(route('hearing'))]);
+  await handler(event(ask('hearing')));
+  assert.equal(calls.length, 2);
+  calls.forEach(function (c) {
+    Object.keys(c.body).forEach(function (k) { assert.ok(!/token/i.test(k), 'unexpected parameter ' + k); });
+  });
+});
+
+test('GROQ_MODEL overrides the default model; an empty one uses the default', async function () {
+  process.env.GROQ_MODEL = 'some-other-model';
+  let calls = mockFetch([groqReply(route('notice'))]);
+  await handler(event(ask('notice')));
+  assert.equal(calls[0].body.model, 'some-other-model');
+  process.env.GROQ_MODEL = '';
+  calls = mockFetch([groqReply(route('notice'))]);
+  await handler(event(ask('notice')));
+  assert.equal(calls[0].body.model, 'llama-3.3-70b-versatile');
 });
 
 test('a model reply of crisis, urgent or danger returns that id', async function () {
   const cases = [['crisis', 'es'], ['urgent', 'es'], ['danger', 'pt']];
   for (const c of cases) {
-    mockModel(JSON.stringify({ intent: c[0], language: c[1] }));
+    mockFetch([groqReply(route(c[0], c[1]))]);
     assert.deepEqual(parse(await handler(event(ask('mensaje corto')))), { intent: c[0], language: c[1], fallback: false });
   }
 });
 
-test('the system prompt lists the three safety ids and says to prefer them', async function () {
-  const calls = mockModel(JSON.stringify({ intent: 'crisis', language: 'es' }));
-  await handler(event(ask('ya no puedo mas')));
-  const system = JSON.parse(calls[0].init.body).system;
-  ['- crisis:', '- urgent:', '- danger:'].forEach(function (s) { assert.ok(system.includes(s), s); });
-  assert.ok(system.includes('whenever they plausibly apply, even if the message is short or in another language'));
+test('unknown intent returns fallback', async function () {
+  mockFetch([groqReply(route('tell_a_joke'))]);
+  assert.deepEqual(parse(await handler(event(ask('joke')))), { fallback: true });
 });
 
-test('model reply that is not JSON returns fallback', async function () {
-  mockModel('The hearing is the first court date.');
+test('content that is not JSON returns fallback', async function () {
+  mockFetch([groqReply('The hearing is the first court date.')]);
+  assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
+  mockFetch([{ ok: true, status: 200, json: async function () { return { choices: [] }; } }]);
   assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
 });
 
-test('missing API key returns fallback and makes no call', async function () {
-  delete process.env.ANTHROPIC_API_KEY;
-  const calls = mockModel('{}');
+test('a code-fenced JSON reply parses', async function () {
+  mockFetch([groqReply('```json\n{"intent":"notice","language":"EN"}\n```')]);
+  assert.deepEqual(parse(await handler(event(ask('notice')))), { intent: 'notice', language: 'en', fallback: false });
+});
+
+test('a 400 about response_format retries exactly once, without response_format', async function () {
+  const calls = mockFetch([groqError(400, "'response_format' json_object is not supported with this model"), groqReply(route('free_help'))]);
+  const res = await handler(event(ask('who can help')));
+  assert.deepEqual(parse(res), { intent: 'free_help', language: 'en', fallback: false });
+  assert.equal(calls.length, 2);
+  assert.ok('response_format' in calls[0].body);
+  assert.ok(!('response_format' in calls[1].body));
+  assert.equal(calls[1].body.temperature, 0);
+  assert.equal(calls[1].init.headers.Authorization, 'Bearer test-key-not-real');
+});
+
+test('the retry is validated the same way and is not repeated', async function () {
+  let calls = mockFetch([groqError(400, 'bad response_format'), groqReply(route('tell_a_joke'))]);
+  assert.deepEqual(parse(await handler(event(ask('x')))), { fallback: true });
+  assert.equal(calls.length, 2);
+  calls = mockFetch([groqError(400, 'bad response_format'), groqError(400, 'bad response_format')]);
+  assert.deepEqual(parse(await handler(event(ask('x')))), { fallback: true });
+  assert.equal(calls.length, 2);
+});
+
+test('a 400 that is not about response_format does not retry', async function () {
+  const calls = mockFetch([groqError(400, 'messages must not be empty')]);
+  assert.deepEqual(parse(await handler(event(ask('x')))), { fallback: true });
+  assert.equal(calls.length, 1);
+});
+
+test('429, 401 and 500 return fallback without retrying', async function () {
+  for (const status of [429, 401, 500]) {
+    const calls = mockFetch([groqError(status, 'nope')]);
+    assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true }, String(status));
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('a timeout or network failure returns fallback', async function () {
+  const timeout = new Error('The operation was aborted due to timeout'); timeout.name = 'TimeoutError';
+  mockFetch([timeout]);
+  assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
+  mockFetch([new Error('boom')]);
+  assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
+});
+
+test('missing API key returns fallback and never calls fetch', async function () {
+  delete process.env.GROQ_API_KEY;
+  const calls = mockFetch([groqReply('{}')]);
   assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
   assert.equal(calls.length, 0);
 });
 
-test('a 400 from the API returns fallback and logs only the status code', async function () {
+test('logs hold only a status and a duration, never message text', async function (t) {
   const lines = [];
   console.log.mock.mockImplementation(function (s) { lines.push(String(s)); });
-  global.fetch = async function () {
-    return { ok: false, status: 400, json: async function () { return { error: { message: 'echoed: my secret question' } }; } };
-  };
-  assert.deepEqual(parse(await handler(event(ask('my secret question')))), { fallback: true });
-  assert.equal(lines.length, 1);
-  assert.equal(JSON.parse(lines[0]).status, 400);
-  assert.ok(!/secret/.test(lines[0]));
-});
-
-test('API error or network failure returns fallback', async function () {
-  mockModel('{}', { status: 404 });
-  assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
-  global.fetch = async function () { throw new Error('boom'); };
-  assert.deepEqual(parse(await handler(event(ask('hearing')))), { fallback: true });
-});
-
-test('valid reply returns the intent and language', async function () {
-  const calls = mockModel(JSON.stringify({ intent: 'miss', language: 'es' }));
-  const res = await handler(event(ask('Dime que pasa si no voy a la corte')));
-  assert.equal(res.statusCode, 200);
-  assert.deepEqual(parse(res), { intent: 'miss', language: 'es', fallback: false });
-  assert.equal(res.headers['Access-Control-Allow-Origin'], undefined);
-  const sent = JSON.parse(calls[0].init.body);
-  assert.equal(calls[0].url, 'https://api.anthropic.com/v1/messages');
-  assert.equal(sent.model, 'claude-haiku-5-5');
-  assert.ok(!('temperature' in sent));
-  assert.equal(sent.max_tokens, 60);
-  assert.equal(calls[0].init.headers['x-api-key'], 'test-key-not-real');
-});
-
-test('CHAT_MODEL overrides the default model; JSON in a code fence still parses', async function () {
-  process.env.CHAT_MODEL = 'some-other-model';
-  const calls = mockModel('```json\n{"intent":"notice","language":"EN"}\n```');
-  assert.deepEqual(parse(await handler(event(ask('notice')))), { intent: 'notice', language: 'en', fallback: false });
-  assert.equal(JSON.parse(calls[0].init.body).model, 'some-other-model');
-});
-
-test('logs never contain message text', async function (t) {
-  const lines = [];
-  console.log.mock.mockImplementation(function (s) { lines.push(String(s)); });
-  mockModel(JSON.stringify({ intent: 'hearing', language: 'en' }));
+  mockFetch([groqError(400, 'response_format echoed: my secret question about Jordan'), groqReply(route('hearing'))]);
   await handler(event(ask('my secret question about Jordan')));
-  assert.ok(lines.length > 0);
-  lines.forEach(function (l) { assert.ok(!/secret|Jordan/.test(l)); });
+  mockFetch([groqError(429, 'my secret question about Jordan')]);
+  await handler(event(ask('my secret question about Jordan')));
+  assert.equal(lines.length, 2);
+  lines.forEach(function (l) {
+    assert.ok(!/secret|Jordan|test-key/.test(l));
+    assert.deepEqual(Object.keys(JSON.parse(l)).sort(), ['fn', 'ms', 'status']);
+  });
+  assert.equal(JSON.parse(lines[0]).status, 200);
+  assert.equal(JSON.parse(lines[1]).status, 429);
 });

@@ -36,3 +36,24 @@ Also try these two, which are only reachable through the AI router:
 | Can the clerk give me legal advice? | `staff_help` (source S6) |
 
 If the function is unavailable (no key, timeout, error), the page quietly uses its built-in rule-based routing, so the same questions still get an approved answer.
+
+## Accounts (optional sign-in, saved plan, reminders)
+
+These are manual checks on the live site after you finish `docs/setup-accounts.md`. They do not involve the router. With `config.js` empty, none of the account section appears and the rest of the site works as a guest site.
+
+| Try this | Expected result |
+| --- | --- |
+| Open My case with no account | The four questions appear straight away. There is no phone or code sign-in. |
+| Finish the plan, scroll below the document checklist | "Save your plan and get reminders", with an email box, an unchecked reminders box, and "Email me a sign-in link". |
+| Tap "What we save" | The privacy panel opens and says what is saved and that chat is never saved. |
+| Enter your email, tick reminders, send | "Check your email for the link. You can close this page." |
+| Open the emailed link (any browser tab) | You land on your plan. It says "Signed in as [your email]. Your plan is saved." In Supabase, Table Editor, `plans` has one row for you. |
+| Change one answer with "Change", wait one second | The `plans` row's `updated_at` changes. |
+| Turn the Reminders switch off, then on | The line reads "Reminders are off." then "Reminders are on. Your next email is on [date]." |
+| Set the hearing date to a past date | "Add a hearing date to get reminders." and the switch is disabled. |
+| Sign out, make a different plan as a guest, sign in with the same email | "Use your saved plan or replace it with this one?" with two buttons. |
+| Netlify, Functions, `send-reminders`, Run now (hearing date 1 day away, reminders on) | One email "Reminder: your court hearing" that says "tomorrow", has no date, and has an unsubscribe link. Running it again sends nothing. |
+| Click the unsubscribe link in that email | "You are unsubscribed." and the switch is off in your plan. |
+| "Delete my account and data", confirm | "Your account and saved plan are deleted." The user and the `plans` row are gone in Supabase. |
+| Turn off your wifi, change an answer while signed in | "We couldn't save just now. Your plan is still on this page." |
+

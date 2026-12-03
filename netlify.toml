@@ -1,3 +1,7 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# Daily reminder emails: 13:00 UTC (8 or 9 in the morning Eastern time)
+[functions."send-reminders"]
+  schedule = "0 13 * * *"

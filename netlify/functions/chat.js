@@ -6,8 +6,8 @@
 
 const INTENTS = require('./intents.js');
 
-const API_URL = 'https://api.anthropic.com/v1/messages';
-const DEFAULT_MODEL = 'claude-haiku-5-5';
+const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
 const TIMEOUT_MS = 8000;
 const MAX_MESSAGES = 6;
 const MAX_TEXT = 500;
@@ -81,27 +81,42 @@ function rateLimited(ip) {
 }
 
 // ---------- model call ----------
+// The system prompt, then the person's messages. Back-to-back turns from the same role are merged.
 function apiMessages(messages) {
-  // Start with a user turn and merge back-to-back turns from the same role.
-  const out = [];
+  const out = [{ role: 'system', content: SYSTEM }];
   messages.forEach(function (m) {
-    if (!out.length && m.role !== 'user') return;
     const last = out[out.length - 1];
-    if (last && last.role === m.role) last.content += '\n\n' + m.text;
+    if (last.role === m.role) last.content += '\n\n' + m.text;
     else out.push({ role: m.role, content: m.text });
   });
   return out;
 }
 
 function checkOutput(data) {
-  if (!data || !Array.isArray(data.content)) return { fallback: true };
-  let text = data.content.filter(function (b) { return b && b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim();
+  const choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
+  let text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
   text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let parsed;
   try { parsed = JSON.parse(text); } catch (e) { return { fallback: true }; }
   if (!isObj(parsed) || typeof parsed.intent !== 'string' || IDS.indexOf(parsed.intent) < 0) return { fallback: true };
   const lang = typeof parsed.language === 'string' && /^[a-z]{2}$/i.test(parsed.language.trim()) ? parsed.language.trim().toLowerCase() : 'en';
   return { intent: parsed.intent, language: lang, fallback: false };
+}
+
+function callGroq(key, messages, signal, withJsonMode) {
+  const body = { model: process.env.GROQ_MODEL || DEFAULT_MODEL, messages: apiMessages(messages), temperature: 0 };
+  if (withJsonMode) body.response_format = { type: 'json_object' };
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: signal
+  });
+}
+
+// True when a 400 is about response_format (model does not support JSON mode). The text is only inspected, never logged.
+async function complainsAboutResponseFormat(res) {
+  try { return /response_format/i.test(JSON.stringify(await res.json())); } catch (e) { return false; }
 }
 
 exports.handler = async function (event) {
@@ -113,24 +128,20 @@ exports.handler = async function (event) {
   if (rateLimited(clientIp(event))) return respond(429, { error: 'rate_limited', fallback: true });
 
   const started = Date.now();
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = process.env.GROQ_API_KEY;
   if (!key) { log('no_key', started); return respond(200, { fallback: true }); }
 
   let status = 'error';
   try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: process.env.CHAT_MODEL || DEFAULT_MODEL,
-        max_tokens: 60,
-        system: SYSTEM,
-        messages: apiMessages(messages)
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS)
-    });
-    status = res.status; // on any error (including 400) only this status code is logged, never text
-    if (!res.ok) return respond(200, { fallback: true });
+    const signal = AbortSignal.timeout(TIMEOUT_MS); // one 8 second budget, shared with the retry
+    let res = await callGroq(key, messages, signal, true);
+    status = res.status;
+    if (res.status === 400 && await complainsAboutResponseFormat(res)) {
+      res = await callGroq(key, messages, signal, false); // retry ONCE without JSON mode
+      status = res.status;
+    }
+    // Any non-200 (including 400, 401 and 429) falls back. Only the status code is logged, never text.
+    if (res.status !== 200) return respond(200, { fallback: true });
     return respond(200, checkOutput(await res.json()));
   } catch (e) {
     status = e && e.name === 'TimeoutError' ? 'timeout' : 'error';

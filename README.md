@@ -29,7 +29,7 @@ Text size controls, high contrast, dark mode, read-aloud, large tap targets, key
 |---|---|
 | Landing page, guide, plan, calendar download | Working |
 | QR code to the live site | Working |
-| Assistant | Rule-based answers from sample sources, not a live AI model |
+| Assistant | Approved answers written by our team. Questions people type are sent to Groq's API to match them to an approved answer; the AI never writes answer text. If Groq is unavailable, built-in rules do the matching. |
 | Accounts and saved cases | Not built; nothing is saved or sent |
 | Text message reminders | Not built; calendar reminders only |
 | Court staff queue | Sample data only |
