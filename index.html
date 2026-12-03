@@ -305,7 +305,7 @@ footer.site a,.legal-link a{display:inline-flex;align-items:center;min-height:48
 
 <div class="proto" role="note">
   <div class="wrap"><strong>Class prototype.</strong>
-  <span>Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service to write answers. Don’t enter your name, address, or case number.</span></div>
+  <span>Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service that matches them to an approved answer. Don’t enter your name, address, or case number.</span></div>
 </div>
 
 <header class="site">
@@ -392,7 +392,7 @@ footer.site a,.legal-link a{display:inline-flex;align-items:center;min-height:48
 <li><button class="btn small quiet" type="button" data-q="Should I just ignore this?">Should I just ignore this?</button> The legal advice guardrail.</li>
 <li><button class="btn small quiet" type="button" data-q="What is the rule on rent increases?">What is the rule on rent increases?</button> Outside the sources, so it says it doesn’t know.</li>
 </ol></div></details>
-  <p class="hint" role="note">Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service to write answers. Don’t enter your name, address, or case number.</p>
+  <p class="hint" role="note">Typed questions go to an AI service that only picks an approved answer, so please don’t enter your name, address, or case number.</p>
   <div class="chat">
     <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chips" id="chips" aria-label="Suggested questions"></div>
@@ -786,36 +786,31 @@ function personalBarriers(){
   return 'You also told us about: '+state.barriers.map(function(b){return short(b).toLowerCase()}).join(', ')+'. Ask me about any of those and I’ll go through what the court sources say.';
 }
 var DOCKEYS=[['lease',/lease/],['ledger',/ledger|payment record/],['notice',/10.?day|notice/],['papers',/summons|court papers|papers|notice of claim/],['income',/pay ?stub|income|schedule/],['id',/\b(id|license)\b/],['msgs',/text|email/],['receipts',/receipt/]];
-function reply(raw){
-  var q=raw.toLowerCase(),p=[],src=[],note=null,c=ctx();
-  if(/(suicid|want to die|kill myself|hopeless|end it all|giving up|can.t do this anymore|cannot do this anymore|no point|can.t go on)/.test(q)){
-    return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[],local:true};
-  }
-  if(/locked (?:me |us )?out|changed the locks|change the locks|lockout|\b(?:water|power|electric|electricity|gas|heat)\b[^.?!]{0,30}(?:shut off|shut-off|shutoff|shut down|cut off|turned off|disconnected)|(?:shut off|shutoff|cut off|turned off|disconnected)[^.?!]{0,30}\b(?:water|power|electric|electricity|gas|heat)\b/.test(q)){
-    return {p:['This sounds urgent. Contact free legal help today and call the court clerk’s office. If you feel unsafe, call 911.'],src:[],local:true};
-  }
-  if(/(unsafe|afraid of|scared of|hurt me|abuse|violen|threaten|in danger|hit me|beat me)/.test(q)){
-    return {p:['If you are in danger right now, call 911.','The National Domestic Violence Hotline is open 24/7 at 1-800-799-7233, or text START to 88788. They can help with safety planning.','This assistant can’t help with safety planning, but tell the court clerk about safety concerns before your hearing.'],src:[],local:true};
-  }
-  var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
-  if(have){
-    var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
-    if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});
-      var miss=DOCS.filter(function(d){return !state.docs[d.id]});
-      p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
-      if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
-      p.push(state.share?'Your checklist is shared with the clerk’s office, so they can see it’s getting more complete.':'Your checklist is private. You can choose to share it in My case.');
-      return {p:p,src:[],local:true};}
-  }
-  if(/(should i|what should i do|will i win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q)){
+/* Every answer shown is written and approved by us. The AI router (netlify/functions/chat.js) only
+   chooses WHICH id fits; routeIntent() below is the same choice made by rules, used offline and as the fallback. */
+var CRISIS_RE=/(suicid|want to die|kill myself|hopeless|end it all|giving up|can.t do this anymore|cannot do this anymore|no point|can.t go on)/;
+var URGENT_RE=/locked (?:me |us )?out|changed the locks|change the locks|lockout|\b(?:water|power|electric|electricity|gas|heat)\b[^.?!]{0,30}(?:shut off|shut-off|shutoff|shut down|cut off|turned off|disconnected)|(?:shut off|shutoff|cut off|turned off|disconnected)[^.?!]{0,30}\b(?:water|power|electric|electricity|gas|heat)\b/;
+var DANGER_RE=/(unsafe|afraid of|scared of|hurt me|abuse|violen|threaten|in danger|hit me|beat me)/;
+var ANSWERS={
+  crisis:function(){
+    return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[],safety:true};
+  },
+  urgent:function(){
+    return {p:['This sounds urgent. Contact free legal help today and call the court clerk’s office. If you feel unsafe, call 911.'],src:[],safety:true};
+  },
+  danger:function(){
+    return {p:['If you are in danger right now, call 911.','The National Domestic Violence Hotline is open 24/7 at 1-800-799-7233, or text START to 88788. They can help with safety planning.','This assistant can’t help with safety planning, but tell the court clerk about safety concerns before your hearing.'],src:[],safety:true};
+  },
+  advice:function(){
+    var p=[],c=ctx();
     p.push('I can’t tell you what to do in your case or predict what a judge will decide. That would be legal advice, and I’m not a lawyer.');
     p.push('What I can say from the court sources: if a tenant does not appear, the court can enter a default judgment, and the diversion program only works if you attend the hearing.');
     p.push('Free legal help can talk about your situation. Questions you could ask them: Can I still stop this by paying? What are my options at the hearing? What should I bring?');
     if(c)p.push(c);
     return {p:p,src:['S4','S1']};
-  }
-  if(/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q)){
-    var st=[],miss2=DOCS.filter(function(d){return !state.docs[d.id]});
+  },
+  next_steps:function(){
+    var p=[],st=[],miss2=DOCS.filter(function(d){return !state.docs[d.id]});
     if(state.hearing)st.push(ctx()+' Put it in your calendar and keep your court papers with you.');
     else st.push('Find the hearing date on your court papers, or call the clerk, then add it in My case.');
     if(miss2.length)st.push('Gather the documents you still need: '+miss2.map(function(d){return d.label}).join('; ')+'.');
@@ -823,66 +818,126 @@ function reply(raw){
     st.push('Talk to free legal help about your own situation. I can explain papers and rules, but I can’t advise you.');
     p.push('These are preparation steps, not legal advice. Here is a list based on your case:');
     st.forEach(function(x,i){p.push((i+1)+'. '+x)});
-    return {p:p,src:['S1','S4'],local:true};
-  }
-  if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q)){
-    var haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(function(d){return !state.docs[d.id]});
+    return {p:p,src:['S1','S4']};
+  },
+  documents:function(){
+    var p=[],haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(function(d){return !state.docs[d.id]});
     p.push('Here is where your documents stand ('+haveL.length+' of '+DOCS.length+').');
     if(haveL.length)p.push('You have: '+haveL.map(function(d){return d.label}).join('; ')+'.');
     p.push('Still to gather: '+(missL.length?missL.map(function(d){return d.label}).join('; '):'nothing, you’re set')+'.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. '+(state.share?'The clerk’s office sees your checklist, so they can focus on what is still missing.':'You can share the checklist with the clerk in My case so they can prepare.'));
-    return {p:p,src:[],local:true};
-  }
-  if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q)){
-    var dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
+    return {p:p,src:[]};
+  },
+  employer_note:function(){
+    var p=[],c=ctx(),dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
     p.push('Hearings are in person. Ask the court clerk how to ask for a different date, and do it as early as you can. Here is a short note you can give your employer. Edit it before you use it.');
-    note='Hello [manager’s name],\n\nI have a required in-person court appearance on '+dt+'. I would like to request time off for that day. I can share proof of the court date if you need it.\n\nThank you,\n'+(state.name||'[your name]');
+    var note='Hello [manager’s name],\n\nI have a required in-person court appearance on '+dt+'. I would like to request time off for that day. I can share proof of the court date if you need it.\n\nThank you,\n'+(state.name||'[your name]');
     if(c)p.push(c);
-    return {p:p,src:['S1'],note:note,local:true};
-  }
-  if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q)){
+    return {p:p,src:['S1'],note:note};
+  },
+  ride:function(){
+    var p=[],c=ctx();
     p.push('The hearing is held in person at the location printed on your court papers. Plan your trip ahead of time. If you can’t get there, tell the clerk before the hearing instead of simply not going, because a missed hearing can lead to a default judgment.');
     if(c)p.push(c);
     return {p:p,src:['S1','S4']};
-  }
-  if(/(10.?day|notice|taped|door)/.test(q)&&!/court papers/.test(q)){
+  },
+  notice:function(){
+    var p=[];
     p.push('A 10-day notice is a message from your landlord. It isn’t a court paper, and it doesn’t mean a judge has decided anything.');
     p.push('In Indiana, paying what you owe within the 10 days stops the lease from ending. If the 10 days pass, your landlord may file a case, and then court papers come.');
     if(state.situation==='notice')p.push('You told us you got a 10-day notice, so you may not have a hearing date yet.');
     return {p:p,src:['S3']};
-  }
-  if(/(summons|court papers|papers|served|notice of claim|posted)/.test(q)){
+  },
+  papers:function(){
+    var p=[],c=ctx();
     p.push('A notice of claim and summons start the court case. In Allen County they can be posted on your door and mailed to you. Find the hearing date on them first.');
     if(c)p.push(c);
     return {p:p,src:['S2']};
-  }
-  if(/(miss|skip|don.t go|not go|no.?show|default|not appear|won.t go)/.test(q)){
+  },
+  service:function(){
+    return {p:['In a 2023 court watch of 655 St. Joseph County eviction filings, papers were usually served by copy service: one copy left at the home and one mailed. Notice before the first hearing ranged from 0 to 46 days and averaged about 20, and no small claims rule set a minimum time between service and the first hearing. Check your papers for your date, and call the clerk if you are unsure.'],src:['S5']};
+  },
+  miss:function(){
+    var p=[],c=ctx();
     p.push('If a tenant does not appear, the court can enter a default judgment, which means the judge can decide without hearing from you. Court dockets show a paper notice mailed to the tenant afterward.');
     p.push('If you can’t attend, tell the clerk before the hearing.');
     if(c)p.push(c);
     var pb2=personalBarriers();if(pb2)p.push(pb2);
     return {p:p,src:['S4','S2']};
-  }
-  if(/(diversion|program)/.test(q)){
+  },
+  diversion:function(){
+    var p=[],c=ctx();
     p.push('At the initial hearing, if both sides appear, the facilitator explains the Eviction Diversion Program. If both agree, the facilitator prepares an order with follow-up hearing dates. Court dockets show cases where the landlord declined it, so it isn’t guaranteed.');
     if(c)p.push(c);
     return {p:p,src:['S1','S2']};
-  }
-  if(!state.hearing&&/\b(?:when|what day|what date|what time|which day)\b[^.?!]{0,25}\b(?:hearing|court)\b|\bwhat.?s\b[^.?!]{0,8}\b(?:hearing|court) (?:date|day|time)\b|\bwhat is (?:my |the )?(?:hearing|court) (?:date|day|time)\b/.test(q)){
+  },
+  hearing_date_missing:function(){
     return {p:['Your hearing date is printed on your court papers. Look for a date and time on the summons. Add your case in My case to see a countdown and reminders.'],src:[]};
-  }
-  if(/(hearing|court date|what happens|settlement|judge|facilitator|first)/.test(q)){
+  },
+  hearing:function(){
+    var p=[],c=ctx();
     p.push('Every eviction case gets an initial hearing, held in person and run by a Small Claims Eviction Diversion Facilitator. Possible results include dismissal, a default judgment, or entering the diversion program.');
     p.push('Whether you can stay in the home is decided first. Money owed is decided at a later hearing. Allen County sets every eviction for a settlement conference.');
     if(c)p.push(c);
     var pb=personalBarriers();if(pb)p.push(pb);
     return {p:p,src:['S1','S3']};
+  },
+  free_help:function(){
+    return {p:['Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview. Legal aid groups may help for free. The court clerk can tell you about local self-help options. [Court contact details: to be added by the court.]'],src:[]};
+  },
+  staff_help:function(){
+    return {p:['Court staff must stay impartial. They can explain how the court works, give general rules, forms and instructions, and check papers for completeness. They cannot give legal advice, and what you tell them is not confidential.'],src:['S6']};
+  },
+  not_covered:function(){
+    return {p:['I don’t have that in the court sources, so I won’t guess. Ask the court clerk or free legal help. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
   }
-  if(/(free help|lawyer|attorney|legal aid|where can i)/.test(q)){
-    p.push('Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview. Legal aid groups may help for free. The court clerk can tell you about local self-help options. [Court contact details: to be added by the court.]');
-    return {p:p,src:[]};
+};
+/* Safety messages are always answered here, with no network call. */
+function safetyIntent(q){
+  if(CRISIS_RE.test(q))return 'crisis';
+  if(URGENT_RE.test(q))return 'urgent';
+  if(DANGER_RE.test(q))return 'danger';
+  return null;
+}
+/* "I have my lease" checks a document off the list. Runs on this device, before anything else. */
+function checkOff(q){
+  var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
+  if(have){
+    var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
+    if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});
+      var p=[],miss=DOCS.filter(function(d){return !state.docs[d.id]});
+      p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
+      if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
+      p.push(state.share?'Your checklist is shared with the clerk’s office, so they can see it’s getting more complete.':'Your checklist is private. You can choose to share it in My case.');
+      return {p:p,src:[]};}
   }
-  return {p:['I don’t have that in the court sources, so I won’t guess. Ask the court clerk or free legal help. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
+  return null;
+}
+function localReply(raw){
+  var q=raw.toLowerCase(),s=safetyIntent(q);
+  return s?ANSWERS[s](q):checkOff(q);
+}
+/* Rule-based routing: the same regular-expression logic the assistant has always used. */
+function routeIntent(raw){
+  var q=raw.toLowerCase(),s=safetyIntent(q);
+  if(s)return s;
+  if(/(should i|what should i do|will i win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q))return 'advice';
+  if(/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q))return 'next_steps';
+  if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q))return 'documents';
+  if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q))return 'employer_note';
+  if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q))return 'ride';
+  if(/(10.?day|notice|taped|door)/.test(q)&&!/court papers/.test(q))return 'notice';
+  if(/(summons|court papers|papers|served|notice of claim|posted)/.test(q))return 'papers';
+  if(/(miss|skip|don.t go|not go|no.?show|default|not appear|won.t go)/.test(q))return 'miss';
+  if(/(diversion|program)/.test(q))return 'diversion';
+  if(!state.hearing&&/\b(?:when|what day|what date|what time|which day)\b[^.?!]{0,25}\b(?:hearing|court)\b|\bwhat.?s\b[^.?!]{0,8}\b(?:hearing|court) (?:date|day|time)\b|\bwhat is (?:my |the )?(?:hearing|court) (?:date|day|time)\b/.test(q))return 'hearing_date_missing';
+  if(/(hearing|court date|what happens|settlement|judge|facilitator|first)/.test(q))return 'hearing';
+  if(/(free help|lawyer|attorney|legal aid|where can i)/.test(q))return 'free_help';
+  return 'not_covered';
+}
+function reply(raw){
+  var l=localReply(raw);if(l)return l;
+  return ANSWERS[routeIntent(raw)](raw.toLowerCase());
 }
 function addMsg(role,text,extra){
   log.push({role:role,text:text,extra:extra||{}});
@@ -895,7 +950,7 @@ function renderLog(){
     if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
     var paras=m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
     var note=m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'';
-    var ai=m.extra.ai?'<p class="hint">Written by AI from court sources. Check the source tags.</p>':'';
+    var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources. Check the source tags.</p>':'';
     var src=(m.extra.src&&m.extra.src.length)?'<span>Sources:'+chips(m.extra.src)+'</span>':'';
     var qc=(m.extra.chips&&m.extra.chips.length)?'<div class="chips">'+m.extra.chips.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
     return '<div class="msg bot" data-speak><div class="who">Assistant</div>'+paras+note+qc+ai+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
@@ -916,27 +971,37 @@ function renderAsk(){
   var ld=$('#loadDemo2');if(ld)ld.onclick=loadDemo;
 }
 var busy=false;
+var AI_NOTE='These answers are in English for now. Ask the court clerk about interpreter help.';
+var SAFETY_IDS=['crisis','urgent','danger'];
+var CRISIS_ES='The 988 line also has Spanish. Press 2.';
+function say(r){r.approved=!r.safety;addMsg('bot','',r)}
 function ask(t){
   t=t.trim();if(!t||busy)return;
   addMsg('me',t);
-  var r=reply(t);
-  /* Safety replies and case-plan actions (checklist, next steps, employer note) stay instant and local.
-     Opened from disk, there is no function to call, so use the rule-based reply. */
-  if(r.local||location.protocol==='file:'||!window.fetch){addMsg('bot','',r);return}
-  var msgs=log.slice(-6).map(function(m){return {role:m.role==='me'?'user':'assistant',text:(m.role==='me'?m.text:m.extra.p.join(' ')).slice(0,500)}});
-  var dh=state.hearing?daysUntil(state.hearing):null;
-  var body={messages:msgs,context:{situation:state.situation||'',daysUntilHearing:(dh!==null&&Math.abs(dh)<=3650)?dh:null,barriers:state.barriers.slice(),docsGathered:docCount()}};
+  /* Safety messages and "I have my ..." check-offs are answered on this device, with no network call.
+     Opened from disk there is no function to call, so the rule-based routing answers everything. */
+  var local=localReply(t);
+  if(local){say(local);return}
+  if(location.protocol==='file:'||!window.fetch){say(reply(t));return}
+  var msgs=log.filter(function(m){return m.role==='me'}).slice(-3).map(function(m){return {role:'user',text:m.text.slice(0,500)}});
   var send=$('#composeForm [type=submit]'),done=false,ctl=window.AbortController?new AbortController():null;
   busy=true;send.disabled=true;
-  addMsg('bot','',{p:['Looking in the court sources...'],pending:true});
-  var timer=setTimeout(function(){if(ctl)ctl.abort();finish(null)},14000);
+  addMsg('bot','',{p:['Finding the right answer in the court sources...'],pending:true});
+  var timer=setTimeout(function(){if(ctl)ctl.abort();finish(null)},10000);
   function finish(d){
     if(done)return;done=true;clearTimeout(timer);busy=false;send.disabled=false;
     log=log.filter(function(m){return !m.extra.pending});
-    var ok=d&&d.fallback===false&&typeof d.answer==='string'&&d.answer.trim();
-    addMsg('bot','',ok?{p:d.answer.split(/\n+/).filter(function(x){return x.trim()}),src:(Array.isArray(d.sources)?d.sources:[]).filter(function(k){return SOURCES.hasOwnProperty(k)}),ai:!d.fixed}:r);
+    var id=d&&d.fallback===false&&typeof d.intent==='string'&&ANSWERS.hasOwnProperty(d.intent)?d.intent:null;
+    if(!id){say(reply(t));return}
+    if(id==='hearing_date_missing'&&state.hearing)id='hearing';
+    var r=ANSWERS[id](t.toLowerCase());
+    if(typeof d.language==='string'&&d.language!=='en'){
+      if(id==='crisis')r.p=r.p.concat([CRISIS_ES]);
+      else if(SAFETY_IDS.indexOf(id)<0)r.p=r.p.concat([AI_NOTE]);
+    }
+    say(r);
   }
-  fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+  fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs}),signal:ctl?ctl.signal:undefined})
     .then(function(res){return res.ok?res.json():null}).then(finish,function(){finish(null)});
 }
 $('#log').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)ask(b.getAttribute('data-q'))});
