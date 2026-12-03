@@ -9,9 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#edf1f5; --surface:#ffffff; --surface2:#e2e9f0; --ink:#0f1f33; --muted:#44546a; --line:#b9c6d4;
-  --accent:#1b4fcf; --accent-ink:#ffffff; --accent-soft:#dbe6ff;
-  --mark:#ffd84d; --mark-ink:#2b2100;
+  --bg:#E8EEF7; --surface:#FFFFFF; --surface2:#D9E3F2; --ink:#0A1F44; --muted:#3B4A66; --line:#8DA2C4;
+  --accent:#0B3C8C; --accent-ink:#FFFFFF; --accent-soft:#D6E4FA;
+  --gold:#D9A520; --gold-soft:#FBF0CF; --gold-ink:#3A2A00; --on-gold:#0A1F44;
+  --banner:#0A1F44; --banner-ink:#FFFFFF; --red:#A31621; --red-ink:#FFFFFF;
   --ok:#14663a; --ok-soft:#d9f2e3; --warn:#8a4b00; --warn-soft:#ffecc7; --danger:#a01d1d; --danger-soft:#fde0e0;
   --focus:#0b3bd6; --radius:12px;
   color-scheme: light;
@@ -19,23 +20,24 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0c131c; --surface:#141e2b; --surface2:#1d2a3a; --ink:#eaf0f7; --muted:#a9b8ca; --line:#33465c;
-    --accent:#7aa2ff; --accent-ink:#06142e; --accent-soft:#1c2c52;
-    --mark:#ffd84d; --mark-ink:#2b2100;
+    --bg:#0A1226; --surface:#111C36; --surface2:#1B2B4D; --ink:#EEF3FC; --muted:#B4C3DE; --line:#5C76A6;
+    --accent:#8FB4FF; --accent-ink:#06142E; --accent-soft:#1C3466;
+    --gold:#F0BE3C; --gold-soft:#3B2F0C; --gold-ink:#FFE9A8; --on-gold:#0A1F44;
     --ok:#6fdc9b; --ok-soft:#12301f; --warn:#ffc16b; --warn-soft:#3a2807; --danger:#ff9a9a; --danger-soft:#3b1515;
     --focus:#9db9ff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0c131c; --surface:#141e2b; --surface2:#1d2a3a; --ink:#eaf0f7; --muted:#a9b8ca; --line:#33465c;
-  --accent:#7aa2ff; --accent-ink:#06142e; --accent-soft:#1c2c52;
-  --mark:#ffd84d; --mark-ink:#2b2100;
+  --bg:#0A1226; --surface:#111C36; --surface2:#1B2B4D; --ink:#EEF3FC; --muted:#B4C3DE; --line:#5C76A6;
+  --accent:#8FB4FF; --accent-ink:#06142E; --accent-soft:#1C3466;
+  --gold:#F0BE3C; --gold-soft:#3B2F0C; --gold-ink:#FFE9A8; --on-gold:#0A1F44;
   --ok:#6fdc9b; --ok-soft:#12301f; --warn:#ffc16b; --warn-soft:#3a2807; --danger:#ff9a9a; --danger-soft:#3b1515;
   --focus:#9db9ff; color-scheme: dark;
 }
 html:root[data-contrast="high"]{
   --bg:#000; --surface:#000; --surface2:#111; --ink:#fff; --muted:#fff; --line:#fff;
-  --accent:#ffe600; --accent-ink:#000; --accent-soft:#1a1a00; --mark:#ffe600; --mark-ink:#000;
+  --accent:#ffe600; --accent-ink:#000; --accent-soft:#1a1a00;
+  --gold:#FFD23F; --gold-soft:#1a1400; --gold-ink:#FFD23F; --on-gold:#000; --banner:#000;
   --ok:#7dff9e; --ok-soft:#001a08; --warn:#ffd24d; --warn-soft:#1a1200; --danger:#ff8a8a; --danger-soft:#1a0000;
   --focus:#00e5ff; color-scheme: dark;
 }
@@ -44,26 +46,33 @@ html[data-size="2"]{font-size:118%}
 html[data-size="3"]{font-size:138%}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:1.0625rem;line-height:1.6}
-h1,h2,h3{line-height:1.2;margin:0 0 .5rem;font-weight:700;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:1.0625rem;line-height:1.6;padding-bottom:4.5rem}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.sr{position:absolute;left:-999px;width:1px;height:1px;overflow:hidden}
 h1{font-size:clamp(1.8rem,5vw,2.6rem)}
 h2{font-size:1.5rem}
 h3{font-size:1.15rem}
 p{margin:0 0 .85rem;max-width:68ch}
 a{color:var(--accent);text-underline-offset:.2em}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
-.skip{position:absolute;left:-999px;top:0;background:var(--mark);color:var(--mark-ink);padding:.75rem 1rem;z-index:50;font-weight:700}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:var(--on-gold);padding:.75rem 1rem;z-index:50;font-weight:700}
 .skip:focus{left:.5rem;top:.5rem}
-.wrap{max-width:1040px;margin:0 auto;padding:0 1rem}
+.wrap{max-width:1400px;margin:0 auto;padding:0 1rem}
 
 /* prototype banner and toolbar */
-.proto{background:var(--mark);color:var(--mark-ink);font-size:.92rem;padding:.55rem 0}
+.proto{background:var(--banner);color:var(--banner-ink);border-bottom:3px solid var(--gold);font-size:.92rem;padding:.55rem 0}
 .proto .wrap{display:flex;gap:.6rem;align-items:flex-start}
 .proto strong{white-space:nowrap}
-.toolbar{background:var(--surface2);border-bottom:1px solid var(--line);padding:.5rem 0}
-.toolbar .wrap{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
-.tools{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
-.tools .lbl{font-size:.9rem;color:var(--muted);margin-right:.2rem}
+
+/* one accessibility button */
+.a11y-fab{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);z-index:55;min-height:48px;display:inline-flex;align-items:center;gap:.55rem;padding:.4rem 1.1rem .4rem .6rem;border-radius:999px;border:2px solid var(--gold);background:var(--banner);color:var(--banner-ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.a11y-fab .aa{background:var(--gold);color:var(--on-gold);border-radius:999px;min-width:2rem;height:2rem;display:grid;place-items:center;font-size:.95rem;font-weight:700}
+.a11y-panel{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 4.75rem);z-index:56;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 7rem);overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);padding:1rem;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.a11y-panel h2{font-size:1.15rem;margin:0 0 .7rem}
+.a11y-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:0 0 .6rem}
+.a11y-row>span{font-weight:700}
+.a11y-row .btn{flex:none}
+.a11y-panel .hint{margin:.6rem 0 0}
 
 .btn{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:.55rem 1rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
 .btn:hover{background:var(--surface2)}
@@ -71,7 +80,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn.quiet{border-color:var(--line);font-weight:400}
-.btn.small{min-height:40px;padding:.35rem .8rem;font-size:.95rem}
+.btn.small{min-height:44px;padding:.35rem .8rem;font-size:.95rem}
 
 header.site{padding:1.6rem 0 1rem}
 .brand{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
@@ -84,9 +93,58 @@ nav.main a[aria-current="page"]{background:var(--ink);color:var(--surface);borde
 nav.main a.staff{margin-left:auto;border-style:dashed}
 
 main{padding:.5rem 0 3rem}
+.layout{max-width:1400px;margin:0 auto;padding:0 1rem;display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
+.center{min-width:0;order:1}
+.rail{min-width:0}
+.rail-left{order:2;display:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.rail-right{order:3}
+@media (min-width:1100px){
+  .layout{grid-template-columns:minmax(250px,1fr) minmax(0,1.8fr) minmax(250px,1fr);align-items:start;gap:2rem}
+  .rail-left{grid-column:1;grid-row:1;order:0;position:sticky;top:1rem;display:block}
+  .center{grid-column:2;grid-row:1;order:0}
+  .rail-right{grid-column:3;grid-row:1;order:0;position:sticky;top:1rem}
+  body[data-view="my-case"] .layout{grid-template-columns:minmax(0,52rem) minmax(250px,18rem);justify-content:center}
+  body[data-view="court"] .layout{grid-template-columns:minmax(0,1fr)}
+  body[data-view="court"] .center{grid-column:1}
+  body[data-view="my-case"] .rail-left{display:none}
+  body[data-view="my-case"] .center{grid-column:1}
+  body[data-view="my-case"] .rail-right{grid-column:2}
+  .steps-compact{display:none}
+}
+body[data-view="court"] .rail{display:none}
+body[data-view="court"] .layout{max-width:1040px}
+.rail h2{font-size:1.15rem;margin:0 0 .8rem}
+.steps{list-style:none;margin:0 0 1.2rem .8rem;padding:0;counter-reset:s;border-left:3px solid var(--line)}
+.steps li{position:relative;padding:0 0 1.1rem 1.5rem;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:-.95rem;top:0;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.steps a{color:var(--ink);text-decoration:none;display:block;border-radius:6px}
+.steps a:hover strong{text-decoration:underline}
+.steps strong{display:block}
+.steps span{color:var(--muted);font-size:.95rem}
+.goodtoknow{font-size:.95rem;color:var(--muted);margin:0 0 .5rem}
+.steps-compact{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1rem .2rem;margin-top:1rem}
+.steps-compact h2{font-size:1.15rem;margin:0 0 .8rem}
+.steps-compact .steps{margin-bottom:.6rem}
+.steps-compact .steps li{padding-bottom:.7rem}
+.what{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:var(--radius);padding:.6rem .9rem;margin:0 0 1rem}
+.why h2{font-size:1.25rem}
+.county{margin-top:.4rem!important}
+@media (max-width:1099.98px){.steps-compact{display:block}}
+.qr-stub{border:2px solid var(--ink);border-radius:var(--radius);background:var(--surface);overflow:hidden;margin-bottom:1.2rem;display:none}
+.qr-stub .qr{padding:1rem;background:#fff;display:grid;place-items:center}
+.qr-stub .qr svg{width:100%;max-width:220px;height:auto;display:block}
+.qr-stub .cap{border-top:3px dashed var(--ink);padding:.8rem 1rem;background:var(--gold-soft);color:var(--ink)}
+.qr-stub .cap p{margin:0 0 .4rem}
+.qr-stub .cap a{color:inherit;font-weight:700}
+@media (min-width:1100px){.qr-stub{display:block}}
+.helpbox{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--radius);padding:1rem}
+.helpbox ul{list-style:none;margin:0;padding:0}
+.helpbox li{margin:0 0 .7rem}
+#h-learn{font-size:clamp(2.1rem,5vw,3.3rem)}
+
 .view>.intro{margin-bottom:1.4rem}
 .lede{font-size:1.2rem;color:var(--muted)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:1.2rem}
 .panel+.panel{margin-top:1rem}
 .notice{display:flex;gap:.7rem;border-radius:var(--radius);padding:.9rem 1rem;background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn);margin:0 0 1.2rem}
 .notice.info{background:var(--accent-soft);border-color:var(--accent)}
@@ -117,14 +175,21 @@ details.topic>summary::-webkit-details-marker{display:none}
 details.topic>summary::after{content:"+";font-size:1.5rem;line-height:1;border:2px solid var(--ink);border-radius:8px;width:34px;height:34px;display:grid;place-items:center;flex:none}
 details.topic[open]>summary::after{content:"−"}
 details.topic .body{padding:0 1.1rem 1.1rem;border-top:1px solid var(--line);padding-top:1rem}
-.cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--ink);color:var(--surface);border-radius:var(--radius);padding:1.2rem;margin-top:1.4rem}
-.cta h2{margin:0 0 .2rem}
+.cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--banner);color:var(--banner-ink);border:2px solid var(--gold);border-radius:var(--radius);padding:1.2rem;margin-top:1.4rem}
+.cta h2{margin:0 0 .2rem;color:inherit}
 .cta p{margin:0;color:inherit}
-.cta .btn{border-color:var(--mark);background:var(--mark);color:var(--mark-ink)}
+.cta .btn{border-color:var(--gold);background:var(--gold);color:var(--on-gold)}
 dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.2rem;margin:0}
 dl.gloss dt{font-weight:700}
 dl.gloss dd{margin:0}
 
+/* my case: larger text and targets */
+#v-my-case{font-size:1.15rem}
+#v-my-case .hint{font-size:1rem}
+#v-my-case input[type=text],#v-my-case input[type=tel],#v-my-case input[type=date]{min-height:56px}
+.what-is summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.what-is p{margin:.1rem 0 .6rem}
+.legal-link{margin:.8rem 0 1rem}
 /* wizard */
 .progress{display:flex;gap:.4rem;margin:0 0 1rem}
 .progress i{flex:1;height:8px;border-radius:99px;background:var(--line)}
@@ -139,9 +204,13 @@ legend{font-weight:700;font-size:1.2rem;padding:0;margin-bottom:.6rem}
 /* hearing stub: the one memorable element */
 .stub{display:grid;grid-template-columns:1fr auto;background:var(--surface);border:2px solid var(--ink);border-radius:var(--radius);margin:0 0 1rem;overflow:hidden}
 .stub .l{padding:1rem 1.2rem}
-.stub .r{padding:1rem 1.2rem;border-left:3px dashed var(--ink);background:var(--mark);color:var(--mark-ink);text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:8.5rem}
+.stub .r{padding:1rem 1.2rem;border-left:3px dashed var(--ink);background:var(--surface2);color:var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:8.5rem}
 .stub .big{font-size:2.6rem;font-weight:700;line-height:1}
 .stub .sm{font-size:.95rem;font-weight:700}
+.stub .word{font-size:.95rem;font-weight:700;margin-top:.2rem}
+.stub .r.blue{background:var(--accent);color:var(--accent-ink)}
+.stub .r.gold{background:var(--gold);color:var(--on-gold)}
+.stub .r.red{background:var(--red);color:var(--red-ink)}
 .stub h3{margin:0 0 .2rem}
 .stub p{margin:0}
 @media (max-width:520px){.stub{grid-template-columns:1fr}.stub .r{border-left:0;border-top:3px dashed var(--ink)}}
@@ -166,6 +235,7 @@ ul.clean li,ol.clean li{margin:.3rem 0;max-width:68ch}
 .msg .who{font-size:.85rem;font-weight:700;margin-bottom:.2rem;opacity:.85}
 .msg pre{white-space:pre-wrap;font:inherit;background:var(--surface);color:var(--ink);border:1px dashed var(--ink);border-radius:8px;padding:.7rem;margin:.4rem 0}
 .msg .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+.msg .chips{margin-top:.5rem}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem}
 .compose{display:flex;gap:.5rem}
 .guard{font-size:.95rem}
@@ -182,11 +252,16 @@ tr.sel td{background:var(--accent-soft)}
 tr:last-child td{border-bottom:0}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;min-width:90px}
 .meter i{display:block;height:100%;background:var(--accent)}
+.meter i.ok{background:var(--ok)}.meter i.gold{background:var(--gold)}.meter i.red{background:var(--red)}
+.pct{display:inline-block;margin-top:.25rem;font-weight:700;padding:0 .5rem;border-radius:6px}
+.pct.ok{background:var(--ok);color:var(--surface)}.pct.gold{background:var(--gold);color:var(--on-gold)}.pct.red{background:var(--red);color:var(--red-ink)}
+.qtools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:0 0 .8rem}
+.qtools .grp{display:flex;flex-wrap:wrap;gap:.4rem}
 footer.site{border-top:1px solid var(--line);padding:1.4rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 footer ol{padding-left:1.2rem;margin:.4rem 0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);background:var(--ink);color:var(--surface);padding:.7rem 1.1rem;border-radius:10px;font-weight:700;z-index:60;max-width:92vw}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 5rem);background:var(--ink);color:var(--surface);padding:.7rem 1.1rem;border-radius:10px;font-weight:700;z-index:60;max-width:92vw}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media (max-width:640px){nav.main a.staff{margin-left:0}.proto .wrap{flex-direction:column;gap:.1rem}}
+@media (max-width:640px){.proto{font-size:.85rem}nav.main a.staff{margin-left:0}.proto .wrap{flex-direction:column;gap:.1rem}}
 </style>
 </head>
 <body>
@@ -194,29 +269,14 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 
 <div class="proto" role="note">
   <div class="wrap"><strong>Class prototype.</strong>
-  <span>Nothing is sent or saved anywhere. Texts and reminders are simulated. Assistant answers come from a small set of sample sources that a court would need to approve before real use.</span></div>
-</div>
-
-<div class="toolbar">
-  <div class="wrap">
-    <div class="tools" role="group" aria-label="Display settings">
-      <span class="lbl">Make it easier to read:</span>
-      <button class="btn small" id="sizeDown" type="button" aria-label="Smaller text">A−</button>
-      <button class="btn small" id="sizeUp" type="button" aria-label="Larger text">A+</button>
-      <button class="btn small" id="contrastBtn" type="button" aria-pressed="false">High contrast</button>
-      <button class="btn small" id="themeBtn" type="button" aria-pressed="false">Dark mode</button>
-    </div>
-    <div class="tools" role="group" aria-label="Read aloud">
-      <button class="btn small" id="listenPage" type="button">Listen to this page</button>
-    </div>
-  </div>
+  <span>Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service to write answers. Don’t enter your name, address, or case number.</span></div>
 </div>
 
 <header class="site">
   <div class="wrap">
     <div class="brand">
       <div class="mark" aria-hidden="true">CN</div>
-      <div><b>Court Navigator</b><span>Allen County eviction cases, in plain English</span></div>
+      <div><b>Court Navigator</b><span>Indiana eviction help, in plain English</span></div>
     </div>
     <nav class="main" aria-label="Main">
       <a href="#learn" data-nav="learn">Learn</a>
@@ -228,24 +288,44 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 </header>
 
 <main id="main" tabindex="-1">
-<div class="wrap">
+<div class="layout">
+
+<aside class="rail rail-left" aria-labelledby="h-steps">
+  <h2 id="h-steps">How it works</h2>
+  <ol class="steps" id="stepsRail"></ol>
+  <p class="goodtoknow">Information only, not legal advice. Free to use. No account needed.</p>
+</aside>
+
+<div class="center">
 
 <!-- LEARN -->
 <section class="view" id="v-learn" aria-labelledby="h-learn" hidden>
   <div class="intro">
-    <h1 id="h-learn">Got court papers or a notice? Start here.</h1>
-    <p class="lede">This is the public part. Anyone can read it. No account needed.</p>
+    <h1 id="h-learn">Got eviction papers? Start here.</h1>
+    <p class="lede">Plain-English help for Indiana eviction cases. No account needed.</p>
     <div class="row"><a class="btn primary" href="#my-case">Make my plan</a><a class="btn" href="#ask">Ask a question</a></div>
+    <section class="steps-compact" aria-labelledby="h-steps2"><h2 id="h-steps2">How it works</h2><ol class="steps" id="stepsCompact"></ol></section>
+    <section class="panel why" aria-labelledby="h-why" style="margin-top:1rem">
+      <h2 id="h-why">How is this different from ChatGPT?</h2>
+      <p>You can use a general chatbot too. Here is what this adds:</p>
+      <ul class="clean">
+        <li>Built only for Indiana eviction cases.</li>
+        <li>Every answer shows its court source.</li>
+        <li>It says when it does not know instead of guessing.</li>
+        <li>With your permission, court staff can see what is missing before your hearing.</li>
+      </ul>
+    </section>
   </div>
-  <div class="notice" role="note"><p><strong>This is information, not legal advice.</strong> It explains what court papers and rules say. For advice about your own situation, talk to free legal help.</p></div>
+  <div class="notice ok" id="qrWelcome" role="note" hidden><p><strong>You scanned the code on your court papers.</strong> Start with the basics below, or make your plan.</p></div>
+  <div class="notice" role="note"><div><p><strong>Information, not legal advice.</strong> For advice about your own case, talk to free legal help.</p><p class="county">Some details here come from Allen County, Indiana. Other counties may do things differently. Check your papers or call your clerk.</p></div></div>
   <div class="search">
     <label for="q" class="field" style="position:absolute;left:-999px">Search topics</label>
-    <input id="q" type="search" placeholder="Search, for example: hearing, notice, miss court" autocomplete="off">
+    <input id="q" type="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
   </div>
   <div id="topics"></div>
   <div class="cta">
-    <div><h2>Want help with your own case?</h2><p>Tell us what you got. Court Navigator will explain what applies to you and remind you about your hearing.</p></div>
-    <a class="btn" href="#my-case" style="text-decoration:none;display:inline-flex;align-items:center">Make it personal</a>
+    <div><h2>Want help with your own case?</h2><p>Answer a few questions and get a plan.</p></div>
+    <a class="btn" href="#my-case" >Make my plan</a>
   </div>
 </section>
 
@@ -253,6 +333,7 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 <section class="view" id="v-my-case" aria-labelledby="h-case" hidden>
   <div class="intro">
     <h1 id="h-case">My case</h1>
+    <p class="what"><strong>What you can do here:</strong> Answer four short questions. Skip any you don’t know. Your plan appears at the end.</p>
     <p class="lede">A few questions, one at a time. You can skip anything you don’t know.</p>
   </div>
   <div id="caseBody"></div>
@@ -262,6 +343,7 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 <section class="view" id="v-ask" aria-labelledby="h-ask" hidden>
   <div class="intro">
     <h1 id="h-ask">Ask the assistant</h1>
+    <p class="what"><strong>What you can do here:</strong> Tap a suggested question or type your own. Every answer shows its sources.</p>
     <p class="lede" id="askLede">Ask in your own words. Answers come only from court sources, and each one shows which.</p>
   </div>
   <div class="notice info guard" role="note"><p><strong>What the assistant will not do:</strong> tell you what to do in your case, predict what a judge will decide, or write legal documents. It explains, reminds, and points you to people who can help.</p></div>
@@ -274,6 +356,7 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 <li><button class="btn small quiet" type="button" data-q="Should I just ignore this?">Should I just ignore this?</button> The legal advice guardrail.</li>
 <li><button class="btn small quiet" type="button" data-q="What is the rule on rent increases?">What is the rule on rent increases?</button> Outside the sources, so it says it doesn’t know.</li>
 </ol></div></details>
+  <p class="hint" role="note">Student project, not run by any court. Information only, not legal advice. Questions you type are sent to an AI service to write answers. Don’t enter your name, address, or case number.</p>
   <div class="chat">
     <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chips" id="chips" aria-label="Suggested questions"></div>
@@ -289,14 +372,24 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 <section class="view" id="v-court" aria-labelledby="h-court" hidden>
   <div class="intro">
     <h1 id="h-court">Court staff view</h1>
+    <p class="what"><strong>What you can do here:</strong> Pick a case to see what is missing. Only tenants who choose to share appear here.</p>
     <p class="lede">A pre-sorted queue built from what litigants choose to share through the assistant.</p>
   </div>
   <div class="notice" role="note"><p><strong>Demo data and an open assumption.</strong> The cases below are made up. We assume clerks spend real time chasing missing documents and answering repeat questions. We still need to check that with a clerk. Litigants only appear here if they turn on sharing in My case.</p></div>
   <div class="stats" id="stats"></div>
   <h2>Hearing queue</h2>
+  <div class="qtools">
+    <div class="grp" role="group" aria-label="Filter the queue">
+      <button class="btn small" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="btn small" type="button" data-filter="outreach" aria-pressed="false">Needs outreach</button>
+      <button class="btn small" type="button" data-filter="week" aria-pressed="false">This week</button>
+      <button class="btn small" type="button" data-filter="missing" aria-pressed="false">Missing documents</button>
+    </div>
+    <button class="btn small" type="button" id="sortBtn" aria-pressed="false">Least ready first</button>
+  </div>
   <div class="tablewrap">
     <table>
-      <caption class="hint" style="text-align:left;padding:.6rem .8rem;caption-side:top">Sorted by hearing date, then by how many documents are still missing. Select a row to open the packet.</caption>
+      <caption class="hint" id="queueCap" style="text-align:left;padding:.6rem .8rem;caption-side:top">Sorted by hearing date, then by how many documents are still missing. Select a row to open the packet.</caption>
       <thead><tr><th scope="col">Litigant</th><th scope="col">Hearing</th><th scope="col">Packet ready</th><th scope="col">Flags</th><th scope="col"><span style="position:absolute;left:-999px">Open</span></th></tr></thead>
       <tbody id="queue"></tbody>
     </table>
@@ -305,15 +398,47 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 </section>
 
 </div>
+
+<aside class="rail rail-right" aria-label="Phone code and help">
+  <div class="qr-stub">
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" role="img" aria-label="QR code that opens https://court-nav.netlify.app/?from=qr" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M4 4h7v1h-7zM13 4h4v1h-4zM18 4h1v1h-1zM20 4h5v1h-5zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h3v1h-3zM19 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h3v1h-3zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM16 7h3v1h-3zM20 7h2v1h-2zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h1v1h-1zM18 8h1v1h-1zM22 8h3v1h-3zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h2v1h-2zM19 9h3v1h-3zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h3v1h-3zM16 11h1v1h-1zM19 11h2v1h-2zM22 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM21 12h1v1h-1zM24 12h1v1h-1zM26 12h5v1h-5zM4 13h2v1h-2zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM20 13h2v1h-2zM23 13h2v1h-2zM26 13h3v1h-3zM32 13h1v1h-1zM4 14h1v1h-1zM10 14h2v1h-2zM15 14h1v1h-1zM17 14h4v1h-4zM22 14h1v1h-1zM24 14h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM11 15h1v1h-1zM13 15h5v1h-5zM20 15h1v1h-1zM24 15h2v1h-2zM28 15h2v1h-2zM31 15h1v1h-1zM4 16h1v1h-1zM9 16h7v1h-7zM18 16h1v1h-1zM21 16h2v1h-2zM25 16h1v1h-1zM27 16h1v1h-1zM29 16h2v1h-2zM6 17h1v1h-1zM8 17h1v1h-1zM11 17h2v1h-2zM14 17h2v1h-2zM20 17h9v1h-9zM32 17h1v1h-1zM5 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM26 18h5v1h-5zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM22 19h3v1h-3zM27 19h2v1h-2zM31 19h1v1h-1zM6 20h7v1h-7zM14 20h1v1h-1zM16 20h1v1h-1zM19 20h3v1h-3zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h2v1h-2zM11 21h1v1h-1zM14 21h5v1h-5zM20 21h1v1h-1zM22 21h7v1h-7zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM6 22h2v1h-2zM10 22h3v1h-3zM14 22h1v1h-1zM16 22h4v1h-4zM22 22h1v1h-1zM26 22h2v1h-2zM30 22h1v1h-1zM4 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM23 23h5v1h-5zM31 23h1v1h-1zM4 24h3v1h-3zM9 24h2v1h-2zM12 24h2v1h-2zM16 24h1v1h-1zM18 24h2v1h-2zM21 24h1v1h-1zM23 24h6v1h-6zM30 24h3v1h-3zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM13 26h2v1h-2zM16 26h1v1h-1zM19 26h2v1h-2zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM15 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM16 28h1v1h-1zM20 28h2v1h-2zM24 28h5v1h-5zM30 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM16 29h3v1h-3zM24 29h1v1h-1zM29 29h4v1h-4zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h3v1h-3zM16 30h2v1h-2zM19 30h2v1h-2zM22 30h2v1h-2zM25 30h7v1h-7zM4 31h1v1h-1zM10 31h1v1h-1zM17 31h1v1h-1zM20 31h1v1h-1zM22 31h4v1h-4zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM15 32h2v1h-2zM21 32h3v1h-3zM28 32h1v1h-1zM30 32h1v1h-1z"/></svg></div>
+    <div class="cap">
+      <p><strong>Scan to open on your phone</strong></p>
+      <p>This code can be printed on court papers.</p>
+      <a href="qr-court-navigator.svg" download>Download the QR code</a>
+    </div>
+  </div>
+  <section class="helpbox" aria-labelledby="h-help">
+    <h2 id="h-help">Need help now?</h2>
+    <ul>
+      <li><strong>In danger?</strong> Call 911.</li>
+      <li><strong>Feeling overwhelmed?</strong> Call or text 988.</li>
+      <li><strong>Free legal help:</strong> Indiana Legal Help (indianalegalhelp.org).</li>
+      <li><strong>Court clerk:</strong> [phone number to be added by the court]</li>
+    </ul>
+  </section>
+</aside>
+
+</div>
 </main>
 
 <footer class="site" id="sources">
   <div class="wrap">
-    <strong>Sample sources used in this prototype</strong>
+    <strong>Sources</strong>
     <ol id="srcList"></ol>
     <p>Phone numbers and local contacts for the court would be added by the court. Nothing here replaces advice from a lawyer.</p>
   </div>
 </footer>
+
+<button type="button" class="a11y-fab" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel"><span class="aa" aria-hidden="true">Aa</span>Accessibility</button>
+<div class="a11y-panel" id="a11yPanel" role="group" aria-labelledby="a11yTitle" hidden>
+  <h2 id="a11yTitle">Accessibility</h2>
+  <div class="a11y-row"><span id="sizeLbl">Text size</span><span role="group" aria-labelledby="sizeLbl"><button class="btn" id="sizeDown" type="button" aria-label="Smaller text">A−</button> <button class="btn" id="sizeUp" type="button" aria-label="Larger text">A+</button></span></div>
+  <div class="a11y-row"><button class="btn" id="contrastBtn" type="button" aria-pressed="false">High contrast</button><button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
+  <div class="a11y-row"><button class="btn" id="listenPage" type="button">Listen to this page</button></div>
+  <div class="a11y-row"><button class="btn quiet" id="resetBtn" type="button">Reset</button><button class="btn primary" id="a11yClose" type="button">Close</button></div>
+  <p class="hint">Saved on this device only</p>
+</div>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -337,7 +462,9 @@ var SOURCES={
   S1:{t:'Allen Superior Court, New Eviction Protocol memo (October 10, 2022)',u:'https://allencountyclerk.in.gov/wp-content/uploads/2022/10/New-Eviction-Protocol-Memo-10.10.22.pdf'},
   S2:{t:'Public Allen County eviction dockets (sample cases, 2023 and 2024)'},
   S3:{t:'Class scenario facts: Indiana 10-day notice, possession decided first, Allen County settlement conference'},
-  S4:{t:'Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear'}
+  S4:{t:'Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear'},
+  S5:{t:'Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study',u:'https://law.nd.edu/assets/559046/coding_evictions_st_joseph_county_court_watch_eviction_study.pdf'},
+  S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'}
 };
 function chips(list){return (list||[]).map(function(k){var s=SOURCES[k],lbl='Source '+k+': '+s.t;return s.u?'<a class="src" href="'+s.u+'" target="_blank" rel="noopener noreferrer" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+' (opens in a new tab)">'+k+'</a>':'<button type="button" class="src" data-src="'+k+'" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+'">'+k+'</button>'}).join('')}
 $('#srcList').innerHTML=Object.keys(SOURCES).map(function(k){var s=SOURCES[k];return '<li><strong>'+k+'.</strong> '+esc(s.t)+(s.u?' (<a href="'+s.u+'" target="_blank" rel="noopener noreferrer">open</a>)':'')+'</li>'}).join('');
@@ -347,15 +474,23 @@ document.addEventListener('click',function(e){var b=e.target.closest('button.src
 /* ---------- state ---------- */
 var state={signedIn:false,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],docs:{},share:false,step:1,reviewed:{},editing:false};
 var DOCS=[
-  {id:'lease',label:'My lease'},
-  {id:'ledger',label:'Rent payment records or ledger'},
-  {id:'notice',label:'The 10-day notice'},
-  {id:'papers',label:'Court papers (notice of claim and summons)'},
-  {id:'income',label:'Proof my income changed (pay stubs, a cut schedule)'},
-  {id:'id',label:'Photo ID'},
-  {id:'msgs',label:'Texts or emails with my landlord'},
-  {id:'receipts',label:'Receipts for any payments I made'}
+  {id:'lease',label:'My lease',what:'Your signed rental agreement. If you can’t find it, ask your landlord for a copy in writing.'},
+  {id:'ledger',label:'Rent payment records or ledger',what:'Receipts, bank or app records, or your landlord’s rent record showing what you paid and when.'},
+  {id:'notice',label:'The 10-day notice',what:'The paper left on your door about unpaid rent. Take a photo of it.'},
+  {id:'papers',label:'Court papers (notice of claim and summons)',what:'The notice of claim and summons from the court. The hearing date and place are on it.'},
+  {id:'income',label:'Proof my income changed (pay stubs, a cut schedule)',what:'Pay stubs, a letter from your employer, or a schedule showing your hours were cut.'},
+  {id:'id',label:'Photo ID',what:'A government photo ID. Keep it with you in case the court or legal aid asks.'},
+  {id:'msgs',label:'Texts or emails with my landlord',what:'Messages with your landlord about rent, repairs, or the notice. Screenshots work.'},
+  {id:'receipts',label:'Receipts for any payments I made',what:'Confirmations or receipts for any payment you made, including partial payments.'}
 ];
+var STEPS=[
+  ['#learn','Read the basics','What your papers mean.'],
+  ['#my-case','Make your plan','Answer 4 short questions.'],
+  ['#ask','Ask a question','Answers come from court sources.'],
+  ['#my-case','Add your hearing to your calendar','Get reminders before the date.']
+];
+var stepsHTML=STEPS.map(function(x){return '<li><a href="'+x[0]+'"><strong>'+x[1]+'</strong><span>'+x[2]+'</span></a></li>'}).join('');
+$('#stepsRail').innerHTML=stepsHTML;$('#stepsCompact').innerHTML=stepsHTML;
 var BARRIERS=[
   {id:'work',label:'I can’t get time off work'},
   {id:'ride',label:'I don’t have a ride'},
@@ -461,7 +596,7 @@ function renderCase(){
   }
   var s=state.step,total=4,bar='';
   if(s<=total&&!state.editing){bar='<div class="progress" aria-hidden="true">'+[1,2,3,4].map(function(n){return '<i class="'+(n<=s?'on':'')+'"></i>'}).join('')+'</div>'}
-  var h='<div class="panel" style="max-width:44rem">';
+  var h='<div class="panel" style="max-width:52rem">';
   if(s===1){
     h+=bar+'<p class="hint">Step 1 of 4</p><form id="stepForm"><fieldset><legend>What did you get?</legend>'+
       Object.keys(SITUATIONS).map(function(k){return opt('radio','sit',k,state.situation===k,SITUATIONS[k])}).join('')+'</fieldset>'+
@@ -511,13 +646,14 @@ function renderCase(){
   $$('[data-act]').forEach(function(b){b.addEventListener('click',function(){
     var a=b.getAttribute('data-act');
     if(a==='ask'){location.hash='#ask'}
+    if(a==='ics'){downloadIcs()}
     if(a==='share'){state.share=!state.share;renderCase();toast(state.share?'Sharing is on':'Sharing is off')}
     if(a==='signout'){state.signedIn=false;state.editing=false;renderCase()}
   })});
   $$('[data-edit]').forEach(function(b){b.addEventListener('click',function(){state.editing=true;state.step=+b.getAttribute('data-edit');renderCase();window.scrollTo(0,0)})});
   var first=$('legend',el)||$('h2',el);
 }
-function isoIn(n){var d=addDays(TODAY,n);while(d.getDay()===0||d.getDay()===6)d=addDays(d,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isoIn(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadDemo(){
   state.signedIn=true;state.name='Jordan';state.phone='(260) 555-0123';
   state.situation='papers';state.hearing=isoIn(6);state.unknownDate=false;
@@ -528,6 +664,39 @@ function loadDemo(){
   if(!$('#v-ask').hidden)renderAsk();
   toast('Jordan’s demo case loaded, sharing with the clerk is on');
 }
+function nthWeekday(y,m,wd,n){var d=new Date(y,m,1),c=0;while(true){if(d.getDay()===wd){c++;if(c===n)return d.getDate()}d.setDate(d.getDate()+1)}}
+function lastWeekday(y,m,wd){var d=new Date(y,m+1,0);while(d.getDay()!==wd)d.setDate(d.getDate()-1);return d.getDate()}
+function isCourtHoliday(d){
+  var y=d.getFullYear(),m=d.getMonth(),dt=d.getDate(),w=d.getDay(),fixed=[[0,1],[5,19],[6,4],[10,11],[11,25]],i;
+  for(i=0;i<fixed.length;i++)if(m===fixed[i][0]&&dt===fixed[i][1])return true;
+  if(m===0&&w===1&&dt===nthWeekday(y,0,1,3))return true;
+  if(m===1&&w===1&&dt===nthWeekday(y,1,1,3))return true;
+  if(m===4&&w===1&&dt===lastWeekday(y,4,1))return true;
+  if(m===8&&w===1&&dt===nthWeekday(y,8,1,1))return true;
+  if(m===9&&w===1&&dt===nthWeekday(y,9,1,2))return true;
+  if(m===10){var t=nthWeekday(y,10,4,4);if((w===4&&dt===t)||(w===5&&dt===t+1))return true}
+  return false;
+}
+function courtDay(d){while(d.getDay()===0||d.getDay()===6||isCourtHoliday(d))d=addDays(d,1);return d}
+function pad2(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())}
+function downloadIcs(){
+  if(!state.hearing)return;
+  var d=parseDate(state.hearing),e=addDays(d,1),now=new Date();
+  var stamp=now.getUTCFullYear()+pad2(now.getUTCMonth()+1)+pad2(now.getUTCDate())+'T'+pad2(now.getUTCHours())+pad2(now.getUTCMinutes())+pad2(now.getUTCSeconds())+'Z';
+  var alarm=function(trig,txt){return ['BEGIN:VALARM','TRIGGER:'+trig,'ACTION:DISPLAY','DESCRIPTION:'+txt,'END:VALARM']};
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Court Navigator//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:'+stamp+'-'+Math.random().toString(36).slice(2,10)+'@court-nav.netlify.app','DTSTAMP:'+stamp,
+    'DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(e),
+    'SUMMARY:Court hearing: check time and place on your papers',
+    'DESCRIPTION:Your hearing is in person. Check the time and place printed on your court papers. Free help: indianalegalhelp.org']
+    .concat(alarm('-P6DT15H','Court hearing in 7 days'),alarm('-PT15H','Court hearing tomorrow'),alarm('PT8H','Court hearing today'),['END:VEVENT','END:VCALENDAR']);
+  var blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='court-hearing.ics';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  toast('Calendar file downloaded');
+}
 function planHTML(){
   var h='<h2>Your plan, '+esc(state.name)+'</h2>';
   var sit=SITUATIONS[state.situation]||'You haven’t told us yet';
@@ -535,11 +704,12 @@ function planHTML(){
   if(state.hearing){
     var n=daysUntil(state.hearing),d=parseDate(state.hearing);
     var when=n>0?n+' day'+(n===1?'':'s')+' away':n===0?'today':'passed';
+    var tone=n<0?'':n>14?'blue':n>=4?'gold':'red',word=n<0?'':n>14?'Mark your calendar':n>=4?'Coming up':n>=1?'Very soon':'Today';
     h+='<div class="stub"><div class="l"><h3>Your hearing</h3><p>'+fmt(d)+'. '+(n<0?'This date has passed. Contact the clerk right away to ask about the status of your case.':'It is held in person. Check the time and location on your papers.')+'</p></div>'+
-       '<div class="r"><span class="big">'+(n<0?'Past':n===0?'Today':n)+'</span><span class="sm">'+(n>0?(n===1?'day to go':'days to go'):'')+'</span></div></div>';
+       '<div class="r '+tone+'"><span class="big">'+(n<0?'Past':n)+'</span><span class="sm">'+(n>=0?(n===1?'day to go':'days to go'):'')+'</span>'+(word?'<span class="word">'+word+'</span>':'')+'</div></div>';
     if(n>=0){
       var rem=[[-7,'One week before'],[-1,'The day before'],[0,'The morning of']].map(function(r){return [addDays(d,r[0]),r[1]]}).filter(function(r){return r[0]>=TODAY});
-      h+='<h3>Your reminders (simulated)</h3><ul class="clean">'+rem.map(function(r){return '<li>'+r[1]+': '+fmt(r[0])+', by text'+'</li>'}).join('')+'</ul>';
+      h+='<h3>Your reminders</h3><ul class="clean">'+rem.map(function(r){return '<li>'+r[1]+': '+fmt(r[0])+'</li>'}).join('')+'</ul><p><button class="btn small" type="button" data-act="ics">Add to my calendar</button></p><p class="hint">Downloads a calendar file with your hearing date and these reminders. It does not include your name or case details.</p>';
     }
   }else if(state.situation==='notice'){
     h+='<p>You don’t have a hearing yet. In Indiana, paying what you owe within the 10 days stops the lease from ending'+chips(['S3'])+'. Free legal help can talk through your options.</p>';
@@ -549,7 +719,8 @@ function planHTML(){
   if(state.barriers.length){
     h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+'</ul>';
   }
-  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag '+(y?'ok':'warn')+'">'+(y?'I have it':'Still need')+'</span></span></li>'}).join('')+'</ul>';
+  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag '+(y?'ok':'warn')+'">'+(y?'I have it':'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with the court clerk: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'The clerk’s office can see your hearing date, your document checklist, and what might get in your way.':'Nobody at the court can see your information.')+'</p></div>';
   var ans=[
     ['What you got',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
@@ -577,13 +748,13 @@ var DOCKEYS=[['lease',/lease/],['ledger',/ledger|payment record/],['notice',/10.
 function reply(raw){
   var q=raw.toLowerCase(),p=[],src=[],note=null,c=ctx();
   if(/(suicid|want to die|kill myself|hopeless|end it all|giving up|can.t do this anymore|cannot do this anymore|no point|can.t go on)/.test(q)){
-    return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[]};
+    return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[],local:true};
   }
   if(/locked (?:me |us )?out|changed the locks|change the locks|lockout|\b(?:water|power|electric|electricity|gas|heat)\b[^.?!]{0,30}(?:shut off|shut-off|shutoff|shut down|cut off|turned off|disconnected)|(?:shut off|shutoff|cut off|turned off|disconnected)[^.?!]{0,30}\b(?:water|power|electric|electricity|gas|heat)\b/.test(q)){
-    return {p:['This sounds urgent. Contact free legal help today and call the court clerk’s office. If you feel unsafe, call 911.'],src:[]};
+    return {p:['This sounds urgent. Contact free legal help today and call the court clerk’s office. If you feel unsafe, call 911.'],src:[],local:true};
   }
   if(/(unsafe|afraid of|scared of|hurt me|abuse|violen|threaten|in danger|hit me|beat me)/.test(q)){
-    return {p:['If you are in danger right now, call 911.','The National Domestic Violence Hotline is open 24/7 at 1-800-799-7233, or text START to 88788. They can help with safety planning.','This assistant can’t help with safety planning, but tell the court clerk about safety concerns before your hearing.'],src:[]};
+    return {p:['If you are in danger right now, call 911.','The National Domestic Violence Hotline is open 24/7 at 1-800-799-7233, or text START to 88788. They can help with safety planning.','This assistant can’t help with safety planning, but tell the court clerk about safety concerns before your hearing.'],src:[],local:true};
   }
   var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
   if(have){
@@ -593,7 +764,7 @@ function reply(raw){
       p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
       if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
       p.push(state.share?'Your checklist is shared with the clerk’s office, so they can see it’s getting more complete.':'Your checklist is private. You can choose to share it in My case.');
-      return {p:p,src:[]};}
+      return {p:p,src:[],local:true};}
   }
   if(/(should i|what should i do|will i win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q)){
     p.push('I can’t tell you what to do in your case or predict what a judge will decide. That would be legal advice, and I’m not a lawyer.');
@@ -611,7 +782,7 @@ function reply(raw){
     st.push('Talk to free legal help about your own situation. I can explain papers and rules, but I can’t advise you.');
     p.push('These are preparation steps, not legal advice. Here is a list based on your case:');
     st.forEach(function(x,i){p.push((i+1)+'. '+x)});
-    return {p:p,src:['S1','S4']};
+    return {p:p,src:['S1','S4'],local:true};
   }
   if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q)){
     var haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(function(d){return !state.docs[d.id]});
@@ -619,14 +790,14 @@ function reply(raw){
     if(haveL.length)p.push('You have: '+haveL.map(function(d){return d.label}).join('; ')+'.');
     p.push('Still to gather: '+(missL.length?missL.map(function(d){return d.label}).join('; '):'nothing, you’re set')+'.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. '+(state.share?'The clerk’s office sees your checklist, so they can focus on what is still missing.':'You can share the checklist with the clerk in My case so they can prepare.'));
-    return {p:p,src:[]};
+    return {p:p,src:[],local:true};
   }
   if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q)){
     var dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
     p.push('Hearings are in person. Ask the court clerk how to ask for a different date, and do it as early as you can. Here is a short note you can give your employer. Edit it before you use it.');
     note='Hello [manager’s name],\n\nI have a required in-person court appearance on '+dt+'. I would like to request time off for that day. I can share proof of the court date if you need it.\n\nThank you,\n'+(state.name||'[your name]');
     if(c)p.push(c);
-    return {p:p,src:['S1'],note:note};
+    return {p:p,src:['S1'],note:note,local:true};
   }
   if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q)){
     p.push('The hearing is held in person at the location printed on your court papers. Plan your trip ahead of time. If you can’t get there, tell the clerk before the hearing instead of simply not going, because a missed hearing can lead to a default judgment.');
@@ -670,7 +841,7 @@ function reply(raw){
     p.push('Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview. Legal aid groups may help for free. The court clerk can tell you about local self-help options. [Court contact details: to be added by the court.]');
     return {p:p,src:[]};
   }
-  return {p:['I don’t have an answer to that in the approved court sources, so I don’t want to guess.','The court clerk or free legal help can answer it. You can also try the Learn page, or ask about notices, court papers, the hearing, missing court, or free help.'],src:[]};
+  return {p:['I don’t have that in the court sources, so I won’t guess. Ask the court clerk or free legal help. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
 }
 function addMsg(role,text,extra){
   log.push({role:role,text:text,extra:extra||{}});
@@ -680,10 +851,13 @@ function renderLog(){
   var el=$('#log');
   el.innerHTML=log.map(function(m){
     if(m.role==='me')return '<div class="msg me"><div class="who">You</div><p>'+esc(m.text)+'</p></div>';
+    if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
     var paras=m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
     var note=m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'';
+    var ai=m.extra.ai?'<p class="hint">Written by AI from court sources. Check the source tags.</p>':'';
     var src=(m.extra.src&&m.extra.src.length)?'<span>Sources:'+chips(m.extra.src)+'</span>':'';
-    return '<div class="msg bot" data-speak><div class="who">Assistant</div>'+paras+note+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
+    var qc=(m.extra.chips&&m.extra.chips.length)?'<div class="chips">'+m.extra.chips.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
+    return '<div class="msg bot" data-speak><div class="who">Assistant</div>'+paras+note+qc+ai+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
@@ -700,18 +874,37 @@ function renderAsk(){
   $$('#chips [data-q], #demoScript [data-q]').forEach(function(b){b.onclick=function(){ask(b.getAttribute('data-q'))}});
   var ld=$('#loadDemo2');if(ld)ld.onclick=loadDemo;
 }
+var busy=false;
 function ask(t){
-  t=t.trim();if(!t)return;
+  t=t.trim();if(!t||busy)return;
   addMsg('me',t);
   var r=reply(t);
-  addMsg('bot','',r);
+  /* Safety replies and case-plan actions (checklist, next steps, employer note) stay instant and local.
+     Opened from disk, there is no function to call, so use the rule-based reply. */
+  if(r.local||location.protocol==='file:'||!window.fetch){addMsg('bot','',r);return}
+  var msgs=log.slice(-6).map(function(m){return {role:m.role==='me'?'user':'assistant',text:(m.role==='me'?m.text:m.extra.p.join(' ')).slice(0,500)}});
+  var dh=state.hearing?daysUntil(state.hearing):null;
+  var body={messages:msgs,context:{situation:state.situation||'',daysUntilHearing:(dh!==null&&Math.abs(dh)<=3650)?dh:null,barriers:state.barriers.slice(),docsGathered:docCount()}};
+  var send=$('#composeForm [type=submit]'),done=false,ctl=window.AbortController?new AbortController():null;
+  busy=true;send.disabled=true;
+  addMsg('bot','',{p:['Looking in the court sources...'],pending:true});
+  var timer=setTimeout(function(){if(ctl)ctl.abort();finish(null)},14000);
+  function finish(d){
+    if(done)return;done=true;clearTimeout(timer);busy=false;send.disabled=false;
+    log=log.filter(function(m){return !m.extra.pending});
+    var ok=d&&d.fallback===false&&typeof d.answer==='string'&&d.answer.trim();
+    addMsg('bot','',ok?{p:d.answer.split(/\n+/).filter(function(x){return x.trim()}),src:(Array.isArray(d.sources)?d.sources:[]).filter(function(k){return SOURCES.hasOwnProperty(k)}),ai:!d.fixed}:r);
+  }
+  fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+    .then(function(res){return res.ok?res.json():null}).then(finish,function(){finish(null)});
 }
+$('#log').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)ask(b.getAttribute('data-q'))});
 $('#composeForm').addEventListener('submit',function(e){e.preventDefault();var i=$('#msg');ask(i.value);i.value='';i.focus()});
 
 /* ---------- court staff ---------- */
 function demoCases(){
   var all=DOCS.map(function(d){return d.id});
-  var iso=function(n){var d=addDays(TODAY,n);while(d.getDay()===0||d.getDay()===6)d=addDays(d,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  var iso=function(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   return [
     {id:'a',name:'T. Alvarez (demo)',hearing:iso(3),docs:['lease','ledger','notice','papers','id','income','msgs'],barriers:['ride']},
     {id:'b',name:'R. Whitfield (demo)',hearing:iso(6),docs:['papers','notice'],barriers:['work','confused']},
@@ -720,7 +913,9 @@ function demoCases(){
   ];
 }
 var DEMO=demoCases();
-var selected=null;
+var selected=null,cFilter='all',cSort='date';
+var FILTERS={all:function(){return true},outreach:function(c){return c.attention},week:function(c){return c.days>=0&&c.days<=7},missing:function(c){return c.ready<100}};
+function tone(p){return p>=75?'ok':p>=40?'gold':'red'}
 function queueList(){
   var list=DEMO.slice();
   if(state.signedIn&&state.share&&state.hearing){
@@ -738,14 +933,21 @@ function flags(c){
   return f.join(' ');
 }
 function short(id){return {work:'Work conflict',ride:'No ride',care:'Care needs',access:'Accommodation',lang:'Interpreter',phone:'No phone or internet',confused:'Needs explaining'}[id]}
+$$('[data-filter]').forEach(function(b){b.addEventListener('click',function(){cFilter=b.getAttribute('data-filter');renderCourt()})});
+$('#sortBtn').addEventListener('click',function(){cSort=cSort==='ready'?'date':'ready';renderCourt()});
 function renderCourt(){
   var list=queueList();
   var ready=list.filter(function(c){return c.ready>=75}).length,att=list.filter(function(c){return c.attention}).length;
   $('#stats').innerHTML='<div class="stat"><b>'+list.length+'</b>Cases in queue</div><div class="stat"><b>'+ready+'</b>Packets mostly complete</div><div class="stat"><b>'+att+'</b>Need outreach</div>';
-  $('#queue').innerHTML=list.map(function(c){
+  var rows=list.filter(FILTERS[cFilter]);
+  if(cSort==='ready')rows=rows.slice().sort(function(a,b){return a.ready-b.ready||a.days-b.days});
+  $$('[data-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-filter')===cFilter))});
+  $('#sortBtn').setAttribute('aria-pressed',String(cSort==='ready'));
+  $('#queueCap').textContent=cSort==='ready'?'Sorted by least ready first, then by hearing date. Select a row to open the packet.':'Sorted by hearing date, then by how many documents are still missing. Select a row to open the packet.';
+  $('#queue').innerHTML=!rows.length?'<tr><td colspan="5">No cases match this filter.</td></tr>':rows.map(function(c){
     var n=c.days;
     return '<tr class="'+(selected===c.id?'sel':'')+'"><th scope="row" style="background:transparent">'+esc(c.name)+'</th><td>'+fmt(parseDate(c.hearing))+'<br><span class="hint">'+(n<0?'passed':n===0?'today':'in '+n+' day'+(n===1?'':'s'))+'</span></td>'+
-      '<td><div class="meter" role="img" aria-label="'+c.ready+' percent of documents received"><i style="width:'+c.ready+'%"></i></div>'+c.ready+'%</td><td>'+flags(c)+'</td>'+
+      '<td><div class="meter" role="img" aria-label="'+c.ready+' percent of documents received"><i class="'+tone(c.ready)+'" style="width:'+c.ready+'%"></i></div><span class="pct '+tone(c.ready)+'">'+c.ready+'%</span></td><td>'+flags(c)+'</td>'+
       '<td><button class="btn small" type="button" data-open="'+c.id+'" aria-label="Open packet for '+esc(c.name)+'">Open packet</button></td></tr>';
   }).join('');
   $$('#queue [data-open]').forEach(function(b){b.addEventListener('click',function(){selected=b.getAttribute('data-open');renderCourt();var pk=$('#packet');pk.setAttribute('tabindex','-1');pk.focus()})});
@@ -794,21 +996,33 @@ $('#listenPage').addEventListener('click',function(){
 
 /* ---------- display settings ---------- */
 var root=document.documentElement;
-var size=1;
+var PREF_KEY='cn-settings';
+var size=1,contrast=false,dark=false;
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({size:size,contrast:contrast,dark:dark}))}catch(e){}}
 function setSize(n){size=Math.max(1,Math.min(3,n));if(size===1)root.removeAttribute('data-size');else root.setAttribute('data-size',String(size));
   $('#sizeDown').disabled=size===1;$('#sizeUp').disabled=size===3}
-$('#sizeUp').addEventListener('click',function(){setSize(size+1)});
-$('#sizeDown').addEventListener('click',function(){setSize(size-1)});
-setSize(1);
-$('#contrastBtn').addEventListener('click',function(){
-  var on=root.getAttribute('data-contrast')==='high';
-  if(on)root.removeAttribute('data-contrast');else root.setAttribute('data-contrast','high');
-  this.setAttribute('aria-pressed',String(!on));
-});
-var dark=false;
+function applyContrast(){if(contrast)root.setAttribute('data-contrast','high');else root.removeAttribute('data-contrast');$('#contrastBtn').setAttribute('aria-pressed',String(contrast))}
 function applyTheme(){root.setAttribute('data-theme',dark?'dark':'light');$('#themeBtn').setAttribute('aria-pressed',String(dark))}
-$('#themeBtn').addEventListener('click',function(){dark=!dark;applyTheme()});
-applyTheme();
+$('#sizeUp').addEventListener('click',function(){setSize(size+1);savePrefs()});
+$('#sizeDown').addEventListener('click',function(){setSize(size-1);savePrefs()});
+$('#contrastBtn').addEventListener('click',function(){contrast=!contrast;applyContrast();savePrefs()});
+$('#themeBtn').addEventListener('click',function(){dark=!dark;applyTheme();savePrefs()});
+$('#resetBtn').addEventListener('click',function(){
+  size=1;contrast=false;dark=false;setSize(1);applyContrast();applyTheme();
+  try{localStorage.removeItem(PREF_KEY)}catch(e){}
+  toast('Settings reset');
+});
+(function(){var sv={};try{sv=JSON.parse(localStorage.getItem(PREF_KEY))||{}}catch(e){}
+  size=(sv.size>=1&&sv.size<=3)?Math.round(sv.size):1;contrast=sv.contrast===true;dark=sv.dark===true})();
+setSize(size);applyContrast();applyTheme();
+
+var a11yBtn=$('#a11yBtn'),a11yPanel=$('#a11yPanel');
+function openA11y(){a11yPanel.hidden=false;a11yBtn.setAttribute('aria-expanded','true');a11yPanel.setAttribute('tabindex','-1');a11yPanel.focus()}
+function closeA11y(refocus){a11yPanel.hidden=true;a11yBtn.setAttribute('aria-expanded','false');if(refocus)a11yBtn.focus()}
+a11yBtn.addEventListener('click',function(){if(a11yPanel.hidden)openA11y();else closeA11y(false)});
+$('#a11yClose').addEventListener('click',function(){closeA11y(true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!a11yPanel.hidden){closeA11y(true)}});
+document.addEventListener('click',function(e){if(!a11yPanel.hidden&&!a11yPanel.contains(e.target)&&!a11yBtn.contains(e.target))closeA11y(false)});
 
 /* ---------- routing on the hash ---------- */
 var VIEWS=['learn','my-case','ask','court'];
@@ -819,6 +1033,7 @@ function route(){
     h=$('.view:not([hidden])')?$('.view:not([hidden])').id.replace('v-',''):'learn';
   }
   VIEWS.forEach(function(v){$('#v-'+v).hidden=(v!==h)});
+  document.body.setAttribute('data-view',h);
   $$('[data-nav]').forEach(function(a){if(a.getAttribute('data-nav')===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(h==='learn')renderTopics($('#q').value);
   if(h==='my-case')renderCase();
@@ -827,6 +1042,7 @@ function route(){
   document.title={learn:'Learn',  'my-case':'My case',ask:'Ask the assistant',court:'Court staff view'}[h]+' | Court Navigator (prototype)';
   window.scrollTo(0,0);
 }
+if(/(?:^|[?&])from=qr(?:&|$)/.test(location.search)){var qw=$('#qrWelcome');if(qw)qw.hidden=false}
 window.addEventListener('hashchange',route);
 if(!location.hash)history.replaceState(null,'','#learn');
 route();

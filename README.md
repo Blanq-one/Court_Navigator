@@ -1,50 +1,61 @@
-# Court Navigator (prototype)
+# Court Navigator
 
-A court help site for self-represented tenants in Indiana eviction cases. Built for the AI for Impact course (Team 11).
+Plain-English help for people facing eviction in Indiana, and a pre-sorted view for the court staff who support them. Built by Team 11 for the AI for Impact course at Northeastern University.
 
-**Live prototype:** https://court-nav.netlify.app/
+**Live site:** https://court-nav.netlify.app/
 
-## The idea
+> Student project, not run by any court. Information only, not legal advice.
 
-Tenants can lose eviction cases by default before a judge hears their side, often because they do not realize that showing up is what the court requires. Court Navigator is designed so that one QR code, printed on court papers and posted at the courthouse, opens a public information page. When a tenant tells the assistant about their case, the help becomes personal.
+## The problem
 
-## What the prototype includes
+Tenants can lose eviction cases by default before a judge hears their side, often because they do not realize that showing up is what the court requires. In 2024, about 16% of Indiana eviction cases disposed ended in default (Indiana Office of Court Services, Judicial Service Report). Court Navigator focuses on the understanding stage: the tenant has the papers but does not grasp what they require.
 
-- **Learn:** a public page of plain-English court basics (the 10-day notice, court papers, the first hearing, the diversion program, missing a hearing, free help, a glossary), with search.
-- **My case:** a short step-by-step intake (what you received, hearing date, what might get in the way, documents you have) that produces a personal plan with a hearing countdown, simulated reminders, tips, and a document checklist.
-- **Ask the assistant:** answers drawn only from a small set of sample court sources, with source tags. It declines to give legal advice, points to emergency resources if safety or distress comes up, and says so when something is outside its sources.
-- **Court staff view:** an opt-in queue of upcoming hearings with document readiness, flags, and suggested next steps.
-- **Accessibility:** text size controls, high contrast, dark mode, read-aloud, large tap targets, keyboard navigation, and a skip link.
+## How it works
 
-## Important notes
+1. **Scan or open the page.** A QR code printed on court papers opens the site. The code is in this repo as `qr-court-navigator.svg` and `qr-court-navigator.png` and points to `https://court-nav.netlify.app/?from=qr`.
+2. **Read the basics (Learn).** Plain-English guides on the 10-day notice, court papers, the first hearing, diversion, and missing a hearing, with source tags.
+3. **Make your plan (My case).** Four short questions produce a hearing countdown, tips for what might get in the way, and a document checklist. Any one answer can be changed without redoing the rest.
+4. **Add the hearing to your calendar.** Downloads a standard calendar (.ics) file with the date and three reminders. It contains no name or case details.
+5. **Ask a question (assistant).** Answers come only from a small set of court sources and show which. It does not give legal advice, points to 911 and 988 when someone is in danger or distress, and gives an urgent-help reply for lockouts and utility shut-offs.
+6. **Court staff view.** An opt-in queue of upcoming hearings with document readiness, flags, and suggested next steps (sample data).
 
-- This is a **prototype with sample data**. Nothing is saved or sent anywhere. Sign-in, texts, and reminders are simulated.
-- The assistant is **rule-based**, not a live AI model. It demonstrates the guardrails and the source-grounded answer design.
-- The content is **information, not legal advice**, and a court would need to review and approve all wording before real use.
-- Court contact details are placeholders.
+## Accessibility
 
-## Sample sources used in the prototype
+Text size controls, high contrast, dark mode, read-aloud, large tap targets, keyboard navigation, and a skip link. On desktop the page uses three columns (guide, content, QR code and help). On a phone it stacks.
+
+## What is real today, and what is not
+
+| Part | Status |
+|---|---|
+| Landing page, guide, plan, calendar download | Working |
+| QR code to the live site | Working |
+| Assistant | Rule-based answers from sample sources, not a live AI model |
+| Accounts and saved cases | Not built; nothing is saved or sent |
+| Text message reminders | Not built; calendar reminders only |
+| Court staff queue | Sample data only |
+
+## Sources
 
 1. Allen Superior Court, New Eviction Protocol memo (October 10, 2022)
 2. Public Allen County eviction dockets (sample cases)
 3. Class scenario facts: Indiana 10-day notice, possession decided first, Allen County settlement conference
 4. Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear
 
+A court would need to review and approve all wording before real use. Court contact details are placeholders.
+
 ## Run it locally
 
-It is a single self-contained file. Open `index.html` in a browser. No build step or install is needed.
+It is a single self-contained file. Open `index.html` in a browser.
 
-## Deploy
-
-Drag the folder containing `index.html` onto Netlify Drop, or connect this repository to Netlify.
-
-## Project structure
+## Files
 
 ```
-index.html   the whole app (HTML, CSS, and JavaScript)
-README.md    this file
+index.html               the app (HTML, CSS, and JavaScript)
+qr-court-navigator.svg   QR code for printing (vector)
+qr-court-navigator.png   QR code (image)
+README.md                this file
 ```
 
 ## Team
 
-Team 11, AI for Impact, Northeastern University.
+Team 11: Rutuj Rajesh Bhise, Ryan Cai, Daniel Katz, Hyun Jin Kim, Linger Li, Krish Nagaral, Ethan Tang.
