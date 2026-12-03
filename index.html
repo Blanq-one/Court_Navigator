@@ -2,13 +2,18 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Court Navigator (prototype)</title>
+<meta name="theme-color" content="#0A1F44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
+  --tabbar-h:58px;
   --bg:#E8EEF7; --surface:#FFFFFF; --surface2:#D9E3F2; --ink:#0A1F44; --muted:#3B4A66; --line:#8DA2C4;
   --accent:#0B3C8C; --accent-ink:#FFFFFF; --accent-soft:#D6E4FA;
   --gold:#D9A520; --gold-soft:#FBF0CF; --gold-ink:#3A2A00; --on-gold:#0A1F44;
@@ -67,28 +72,28 @@ a{color:var(--accent);text-underline-offset:.2em}
 /* one accessibility button */
 .a11y-fab{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);z-index:55;min-height:48px;display:inline-flex;align-items:center;gap:.55rem;padding:.4rem 1.1rem .4rem .6rem;border-radius:999px;border:2px solid var(--gold);background:var(--banner);color:var(--banner-ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .a11y-fab .aa{background:var(--gold);color:var(--on-gold);border-radius:999px;min-width:2rem;height:2rem;display:grid;place-items:center;font-size:.95rem;font-weight:700}
-.a11y-panel{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 4.75rem);z-index:56;width:min(21rem,calc(100vw - 2rem));max-height:calc(100vh - 7rem);overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);padding:1rem;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.a11y-panel{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 4.75rem);z-index:56;width:min(21rem,calc(100vw - 2rem));max-height:calc(100dvh - 7rem);overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);padding:1rem;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .a11y-panel h2{font-size:1.15rem;margin:0 0 .7rem}
 .a11y-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:0 0 .6rem}
 .a11y-row>span{font-weight:700}
 .a11y-row .btn{flex:none}
 .a11y-panel .hint{margin:.6rem 0 0}
 
-.btn{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:.55rem 1rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn{font:inherit;font-weight:700;min-height:48px;min-width:48px;padding:.55rem 1rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
 .btn:hover{background:var(--surface2)}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn.quiet{border-color:var(--line);font-weight:400}
-.btn.small{min-height:44px;padding:.35rem .8rem;font-size:.95rem}
+.btn.small{min-height:48px;padding:.35rem .8rem;font-size:.95rem}
 
 header.site{padding:1.6rem 0 1rem}
 .brand{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
 .brand .mark{width:46px;height:46px;border-radius:12px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:1.35rem}
 .brand b{font-size:1.25rem}
 .brand span{display:block;font-size:.92rem;color:var(--muted)}
-nav.main{display:flex;flex-wrap:wrap;gap:.4rem}
-nav.main a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700}
+nav.main{display:flex;flex-wrap:wrap;gap:.5rem}
+nav.main a{display:inline-flex;align-items:center;min-height:48px;padding:.4rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700}
 nav.main a[aria-current="page"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 nav.main a.staff{margin-left:auto;border-style:dashed}
 
@@ -117,7 +122,7 @@ body[data-view="court"] .layout{max-width:1040px}
 .steps{list-style:none;margin:0 0 1.2rem .8rem;padding:0;counter-reset:s;border-left:3px solid var(--line)}
 .steps li{position:relative;padding:0 0 1.1rem 1.5rem;counter-increment:s}
 .steps li::before{content:counter(s);position:absolute;left:-.95rem;top:0;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:.9rem}
-.steps a{color:var(--ink);text-decoration:none;display:block;border-radius:6px}
+.steps a{color:var(--ink);text-decoration:none;display:block;min-height:48px;border-radius:6px}
 .steps a:hover strong{text-decoration:underline}
 .steps strong{display:block}
 .steps span{color:var(--muted);font-size:.95rem}
@@ -166,7 +171,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 
 /* learn */
 .search{display:flex;gap:.5rem;margin:0 0 1rem}
-input[type=text],input[type=tel],input[type=date],input[type=search]{font:inherit;min-height:48px;padding:.5rem .8rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);width:100%}
+input[type=text],input[type=tel],input[type=date],input[type=search]{font:inherit;font-size:max(16px,1rem);min-height:48px;padding:.5rem .8rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);width:100%}
 label.field{display:block;font-weight:700;margin:0 0 .3rem}
 .hint{color:var(--muted);font-size:.95rem;margin:.2rem 0 .8rem}
 details.topic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 .6rem}
@@ -187,7 +192,7 @@ dl.gloss dd{margin:0}
 #v-my-case{font-size:1.15rem}
 #v-my-case .hint{font-size:1rem}
 #v-my-case input[type=text],#v-my-case input[type=tel],#v-my-case input[type=date]{min-height:56px}
-.what-is summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.what-is summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 .what-is p{margin:.1rem 0 .6rem}
 .legal-link{margin:.8rem 0 1rem}
 /* wizard */
@@ -226,7 +231,7 @@ ul.clean li,ol.clean li{margin:.3rem 0;max-width:68ch}
 
 /* chat */
 .chat{display:grid;grid-template-columns:1fr;gap:1rem}
-#log{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;min-height:320px;max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:.9rem}
+#log{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;min-height:320px;max-height:60dvh;overflow-y:auto;display:flex;flex-direction:column;gap:.9rem}
 .msg{max-width:min(46rem,92%);padding:.8rem 1rem;border-radius:14px}
 .msg.bot{background:var(--surface2);border:1px solid var(--line);align-self:flex-start}
 .msg.me{background:var(--accent);color:var(--accent-ink);align-self:flex-end}
@@ -234,9 +239,9 @@ ul.clean li,ol.clean li{margin:.3rem 0;max-width:68ch}
 .msg p:last-child{margin-bottom:0}
 .msg .who{font-size:.85rem;font-weight:700;margin-bottom:.2rem;opacity:.85}
 .msg pre{white-space:pre-wrap;font:inherit;background:var(--surface);color:var(--ink);border:1px dashed var(--ink);border-radius:8px;padding:.7rem;margin:.4rem 0}
-.msg .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+.msg .acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
 .msg .chips{margin-top:.5rem}
-.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .compose{display:flex;gap:.5rem}
 .guard{font-size:.95rem}
 
@@ -256,12 +261,43 @@ tr:last-child td{border-bottom:0}
 .pct{display:inline-block;margin-top:.25rem;font-weight:700;padding:0 .5rem;border-radius:6px}
 .pct.ok{background:var(--ok);color:var(--surface)}.pct.gold{background:var(--gold);color:var(--on-gold)}.pct.red{background:var(--red);color:var(--red-ink)}
 .qtools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:0 0 .8rem}
-.qtools .grp{display:flex;flex-wrap:wrap;gap:.4rem}
+.qtools .grp{display:flex;flex-wrap:wrap;gap:.5rem}
 footer.site{border-top:1px solid var(--line);padding:1.4rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 footer ol{padding-left:1.2rem;margin:.4rem 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 5rem);background:var(--ink);color:var(--surface);padding:.7rem 1.1rem;border-radius:10px;font-weight:700;z-index:60;max-width:92vw}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:640px){.proto{font-size:.85rem}nav.main a.staff{margin-left:0}.proto .wrap{flex-direction:column;gap:.1rem}}
+
+/* tab bar, touch targets, phones */
+.compose{margin-top:1rem}
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:54;height:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:2px solid var(--ink)}
+.tabbar a{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;line-height:1.1}
+.tabbar a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+.tabbar a:focus-visible{outline-offset:-4px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer.site a,.legal-link a{display:inline-flex;align-items:center;min-height:48px}
+@media (pointer:coarse),(max-width:699.98px){
+  .src{position:relative;margin-left:.75rem}
+  .src::before{content:"";position:absolute;inset:-12px -10px}
+}
+@media (max-width:699.98px){
+  body{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 72px)}
+  .tabbar{display:flex}
+  header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .75rem}
+  header.site .brand{margin:0}
+  nav.main a:not(.staff){display:none}
+  nav.main a.staff,nav.main a.staff[aria-current="page"]{margin-left:0;border:0;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.4rem .25rem;font-size:.95rem}
+  .a11y-fab{bottom:calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom,0px))}
+  .a11y-panel{bottom:calc(var(--tabbar-h) + 72px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - var(--tabbar-h) - 92px - env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(var(--tabbar-h) + 76px + env(safe-area-inset-bottom,0px))}
+  #v-learn .intro>.row{flex-direction:column}
+  #v-learn .intro>.row .btn{width:100%}
+  .opt span{min-width:0;overflow-wrap:anywhere}
+  #v-ask .compose{position:sticky;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));z-index:5;background:var(--bg);padding:.5rem 0 72px}
+  html.typing .tabbar,html.typing .a11y-fab{display:none}
+  html.typing #v-ask .compose{bottom:0;padding-bottom:.5rem}
+  html.typing body{padding-bottom:1rem}
+}
 </style>
 </head>
 <body>
@@ -320,7 +356,7 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
   <div class="notice" role="note"><div><p><strong>Information, not legal advice.</strong> For advice about your own case, talk to free legal help.</p><p class="county">Some details here come from Allen County, Indiana. Other counties may do things differently. Check your papers or call your clerk.</p></div></div>
   <div class="search">
     <label for="q" class="field" style="position:absolute;left:-999px">Search topics</label>
-    <input id="q" type="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
   </div>
   <div id="topics"></div>
   <div class="cta">
@@ -360,12 +396,12 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
   <div class="chat">
     <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chips" id="chips" aria-label="Suggested questions"></div>
-    <form class="compose" id="composeForm" autocomplete="off">
-      <label for="msg" class="field" style="position:absolute;left:-999px">Your question</label>
-      <input type="text" id="msg" placeholder="Type your question here" maxlength="400">
-      <button class="btn primary" type="submit">Send</button>
-    </form>
   </div>
+  <form class="compose" id="composeForm" autocomplete="off">
+      <label for="msg" class="field" style="position:absolute;left:-999px">Your question</label>
+      <input type="text" id="msg" enterkeyhint="send" autocapitalize="sentences" placeholder="Type your question here" maxlength="400">
+      <button class="btn primary" type="submit">Send</button>
+  </form>
 </section>
 
 <!-- COURT STAFF -->
@@ -430,6 +466,11 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
   </div>
 </footer>
 
+<nav class="tabbar" aria-label="Main tabs">
+  <a href="#learn" data-nav="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg><span>Learn</span></a>
+  <a href="#my-case" data-nav="my-case"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/></svg><span>My case</span></a>
+  <a href="#ask" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Ask</span></a>
+</nav>
 <button type="button" class="a11y-fab" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel"><span class="aa" aria-hidden="true">Aa</span>Accessibility</button>
 <div class="a11y-panel" id="a11yPanel" role="group" aria-labelledby="a11yTitle" hidden>
   <h2 id="a11yTitle">Accessibility</h2>
@@ -578,7 +619,7 @@ function renderCase(){
       '<p>Use your phone number. No password. Your information stays private to you.</p>'+
       '<form id="signForm"><label class="field" for="nm">First name (optional)</label><input id="nm" type="text" placeholder="For example: Jordan" autocomplete="given-name" style="margin-bottom:.8rem">'+
       '<label class="field" for="ph">Mobile number</label><input id="ph" type="tel" inputmode="tel" placeholder="(260) 555-0123" autocomplete="tel">'+
-      '<div id="codeBox" hidden style="margin-top:.8rem"><label class="field" for="cd">Code from the text message</label><input id="cd" type="text" inputmode="numeric" maxlength="6" placeholder="4 digits"><p class="hint">Prototype only: type any 4 digits.</p></div>'+
+      '<div id="codeBox" hidden style="margin-top:.8rem"><label class="field" for="cd">Code from the text message</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="4 digits"><p class="hint">Prototype only: type any 4 digits.</p></div>'+
       '<div class="row"><button class="btn primary" type="submit" id="signBtn">Send me a code</button></div></form></div>'+
       '<div class="notice info" style="max-width:34rem;margin-top:1rem" role="note"><p><strong>Presenting? Skip sign-in.</strong> Load a sample tenant, Jordan, with a hearing coming up, a few things in the way, and some documents already gathered.</p><p><button class="btn small primary" type="button" id="loadDemo" style="margin-top:.5rem">Load Jordan’s demo case</button></p></div>';
     $('#loadDemo').addEventListener('click',loadDemo);
@@ -706,7 +747,7 @@ function planHTML(){
     var when=n>0?n+' day'+(n===1?'':'s')+' away':n===0?'today':'passed';
     var tone=n<0?'':n>14?'blue':n>=4?'gold':'red',word=n<0?'':n>14?'Mark your calendar':n>=4?'Coming up':n>=1?'Very soon':'Today';
     h+='<div class="stub"><div class="l"><h3>Your hearing</h3><p>'+fmt(d)+'. '+(n<0?'This date has passed. Contact the clerk right away to ask about the status of your case.':'It is held in person. Check the time and location on your papers.')+'</p></div>'+
-       '<div class="r '+tone+'"><span class="big">'+(n<0?'Past':n)+'</span><span class="sm">'+(n>=0?(n===1?'day to go':'days to go'):'')+'</span>'+(word?'<span class="word">'+word+'</span>':'')+'</div></div>';
+       '<div class="r '+tone+'"><span class="big">'+(n<0?'Past':n===0?'Today':n)+'</span><span class="sm">'+(n>0?(n===1?'day to go':'days to go'):'')+'</span>'+(word&&n>0?'<span class="word">'+word+'</span>':'')+'</div></div>';
     if(n>=0){
       var rem=[[-7,'One week before'],[-1,'The day before'],[0,'The morning of']].map(function(r){return [addDays(d,r[0]),r[1]]}).filter(function(r){return r[0]>=TODAY});
       h+='<h3>Your reminders</h3><ul class="clean">'+rem.map(function(r){return '<li>'+r[1]+': '+fmt(r[0])+'</li>'}).join('')+'</ul><p><button class="btn small" type="button" data-act="ics">Add to my calendar</button></p><p class="hint">Downloads a calendar file with your hearing date and these reminders. It does not include your name or case details.</p>';
@@ -1023,6 +1064,10 @@ a11yBtn.addEventListener('click',function(){if(a11yPanel.hidden)openA11y();else 
 $('#a11yClose').addEventListener('click',function(){closeA11y(true)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!a11yPanel.hidden){closeA11y(true)}});
 document.addEventListener('click',function(e){if(!a11yPanel.hidden&&!a11yPanel.contains(e.target)&&!a11yBtn.contains(e.target))closeA11y(false)});
+/* while typing on a phone, hide the tab bar and pill so the on-screen keyboard has room */
+var TYPEABLE='input[type=text],input[type=tel],input[type=search],input[type=date]';
+document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches(TYPEABLE))root.classList.add('typing')});
+document.addEventListener('focusout',function(e){if(e.target.matches&&e.target.matches(TYPEABLE))root.classList.remove('typing')});
 
 /* ---------- routing on the hash ---------- */
 var VIEWS=['learn','my-case','ask','court'];

@@ -1,0 +1,21 @@
+{
+  "name": "Court Navigator",
+  "short_name": "Court Nav",
+  "description": "Plain-English help for Indiana eviction cases.",
+  "display": "standalone",
+  "theme_color": "#0A1F44",
+  "background_color": "#E8EEF7",
+  "start_url": "/?from=homescreen",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
