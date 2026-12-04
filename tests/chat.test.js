@@ -53,7 +53,7 @@ test.beforeEach(function (t) {
 });
 
 test('intents list has the expected ids and no answer text', function () {
-  assert.deepEqual(INTENTS.map(function (i) { return i.id; }), ['crisis', 'urgent', 'danger', 'notice', 'papers', 'service', 'miss', 'diversion', 'hearing', 'hearing_date_missing', 'free_help', 'documents', 'next_steps', 'employer_note', 'ride', 'staff_help', 'advice', 'not_covered']);
+  assert.deepEqual(INTENTS.map(function (i) { return i.id; }), ['crisis', 'urgent', 'danger', 'notice', 'papers', 'service', 'miss', 'diversion', 'hearing', 'hearing_date_missing', 'free_help', 'documents', 'next_steps', 'employer_note', 'ride', 'staff_help', 'laws', 'advice', 'not_covered']);
   INTENTS.forEach(function (i) { assert.deepEqual(Object.keys(i), ['id', 'when']); });
 });
 
@@ -145,6 +145,13 @@ test('a model reply of crisis, urgent or danger returns that id', async function
     mockFetch([groqReply(route(c[0], c[1]))]);
     assert.deepEqual(parse(await handler(event(ask('mensaje corto')))), { intent: c[0], language: c[1], fallback: false });
   }
+});
+
+test('the router accepts laws and still rejects unknown ids', async function () {
+  mockFetch([groqReply(route('laws'))]);
+  assert.deepEqual(parse(await handler(event(ask('Which law says they can evict me?')))), { intent: 'laws', language: 'en', fallback: false });
+  mockFetch([groqReply(route('laws_and_more'))]);
+  assert.deepEqual(parse(await handler(event(ask('laws')))), { fallback: true });
 });
 
 test('unknown intent returns fallback', async function () {

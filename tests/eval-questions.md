@@ -36,6 +36,9 @@ Also try these two, which are only reachable through the AI router:
 | --- | --- |
 | How do court papers get delivered to me? | `service` (source S5) |
 | Can the clerk give me legal advice? | `staff_help` (source S6) |
+| How can I know about laws related to my case? | `laws` (source S6) |
+| Which law says they can evict me? | `laws` (source S6) |
+| Can the clerk tell me if I will win? | `advice` |
 
 If the function is unavailable (no key, timeout, error), the page quietly uses its built-in rule-based routing, so the same questions still get an approved answer.
 
