@@ -14,10 +14,10 @@ Tenants can lose eviction cases by default before a judge hears their side, ofte
 
 1. **Scan or open the page.** A QR code printed on court papers opens the site. The code is in this repo as `qr-court-navigator.svg` and `qr-court-navigator.png` and points to `https://court-nav.netlify.app/?from=qr`.
 2. **Read the basics (Learn).** Plain-English guides on the 10-day notice, court papers, the first hearing, diversion, and missing a hearing, with source tags.
-3. **Make your plan (My case).** Four short questions produce a hearing countdown, tips for what might get in the way, and a document checklist. Any one answer can be changed without redoing the rest.
+3. **Make your plan (My plan).** Four short questions produce a hearing countdown, tips for what might get in the way, and a document checklist. Any one answer can be changed without redoing the rest.
 4. **Add the hearing to your calendar.** Downloads a standard calendar (.ics) file with the date and three reminders. It contains no name or case details.
 5. **Ask a question (assistant).** Answers come only from a small set of court sources and show which. It does not give legal advice, points to 911 and 988 when someone is in danger or distress, and gives an urgent-help reply for lockouts and utility shut-offs.
-6. **Court staff view.** An opt-in queue of upcoming hearings with document readiness, flags, and suggested next steps (sample data).
+6. **Court staff view.** An opt-in queue of upcoming hearings with hearing date, accommodation or interpreter needs, reported barriers, flags, and suggested next steps (sample data).
 
 ## Accessibility
 
@@ -29,10 +29,11 @@ Text size controls, high contrast, dark mode, read-aloud, large tap targets, key
 |---|---|
 | Landing page, guide, plan, calendar download | Working |
 | QR code to the live site | Working |
-| Assistant | Approved answers written by our team. Questions people type are sent to Groq's API to match them to an approved answer; the AI never writes answer text. If Groq is unavailable, built-in rules do the matching. |
-| Accounts and saved cases | Not built; nothing is saved or sent |
-| Text message reminders | Not built; calendar reminders only |
-| Court staff queue | Sample data only |
+| Assistant | An AI service (Groq) matches each question to an answer written and approved by our team. If it is unavailable, a built-in matcher answers instead. |
+| Accounts and saved plans | Optional email sign-in. Saves only plan answers, never chat. Needs setup (see docs/setup-accounts.md). |
+| Email reminders | A week before, the day before, and the morning of. Needs setup. |
+| Text message reminders | Not built |
+| Court staff view | Sample data only. Shows hearing date, accommodation or interpreter needs, and reported barriers. |
 
 ## Sources
 

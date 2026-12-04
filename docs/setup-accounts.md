@@ -109,7 +109,7 @@ In Netlify, **Deploys**, then **Trigger deploy**, then **Deploy site**. Wait for
 ## 11. Test it
 
 **Sign-in and saving**
-1. Open your live site, go to **My case**, answer the questions, and open your plan.
+1. Open your live site, go to **My plan**, answer the questions, and open your plan.
 2. Under "Save your plan and get reminders", enter **an email address that belongs to a member of your Supabase organization** the first time (or any address, if custom SMTP is working), tick the reminders box, and click **Email me a sign-in link**.
 3. Open the email and click the link. You should land on your plan, signed in. In Supabase, **Table Editor**, `plans` now has one row.
 
