@@ -53,7 +53,7 @@ test.beforeEach(function (t) {
 });
 
 test('intents list has the expected ids and no answer text', function () {
-  assert.deepEqual(INTENTS.map(function (i) { return i.id; }), ['crisis', 'urgent', 'danger', 'notice', 'papers', 'service', 'miss', 'diversion', 'hearing', 'hearing_date_missing', 'free_help', 'documents', 'next_steps', 'employer_note', 'ride', 'staff_help', 'laws', 'advice', 'not_covered']);
+  assert.deepEqual(INTENTS.map(function (i) { return i.id; }), ['crisis', 'urgent', 'danger', 'notice', 'papers', 'service', 'miss', 'diversion', 'hearing', 'hearing_date_missing', 'free_help', 'documents', 'next_steps', 'employer_note', 'ride', 'remote', 'staff_help', 'laws', 'advice', 'not_covered']);
   INTENTS.forEach(function (i) { assert.deepEqual(Object.keys(i), ['id', 'when']); });
 });
 
@@ -152,6 +152,13 @@ test('the router accepts laws and still rejects unknown ids', async function () 
   assert.deepEqual(parse(await handler(event(ask('Which law says they can evict me?')))), { intent: 'laws', language: 'en', fallback: false });
   mockFetch([groqReply(route('laws_and_more'))]);
   assert.deepEqual(parse(await handler(event(ask('laws')))), { fallback: true });
+});
+
+test('the router accepts remote and still rejects unknown ids', async function () {
+  mockFetch([groqReply(route('remote'))]);
+  assert.deepEqual(parse(await handler(event(ask('Can I go to my hearing on Zoom?')))), { intent: 'remote', language: 'en', fallback: false });
+  mockFetch([groqReply(route('remote_hearing'))]);
+  assert.deepEqual(parse(await handler(event(ask('zoom')))), { fallback: true });
 });
 
 test('unknown intent returns fallback', async function () {

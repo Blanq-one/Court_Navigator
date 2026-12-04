@@ -20,6 +20,7 @@ module.exports = [
   { id: 'next_steps', when: 'The person asks what comes next, where to start or how to get ready, in general terms.' },
   { id: 'employer_note', when: 'The person cannot get time off work for the hearing or asks for a note for their employer.' },
   { id: 'ride', when: 'The person asks how to get to court or says they have no ride or transportation.' },
+  { id: 'remote', when: 'The person asks about appearing by Zoom, phone or video instead of in person, or about asking to attend the hearing remotely.' },
   { id: 'staff_help', when: 'The person asks what court staff or the clerk can and cannot help with, or whether the clerk can give legal advice.' },
   { id: 'laws', when: 'The person asks which laws, statutes or court rules apply to their situation, or where to read them.' },
   { id: 'advice', when: 'The person asks what they should do, whether they will win or lose, whether they can be evicted, or for legal strategy or legal documents.' },

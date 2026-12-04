@@ -618,8 +618,11 @@ var SOURCES={
   S3:{t:'Class scenario facts: Indiana 10-day notice, possession decided first, Allen County settlement conference'},
   S4:{t:'Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear'},
   S5:{t:'Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study',u:'https://law.nd.edu/assets/559046/coding_evictions_st_joseph_county_court_watch_eviction_study.pdf'},
-  S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'}
+  S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'},
+  S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://allensuperiorcourt.us/faq'}
 };
+var REMOTE_TEXT='Some Indiana courts let you ask the judge to allow you to appear by Zoom or phone. It is the judge’s decision, and in some cases it is not possible. Allen Superior Court says remote appearance is at the judge’s discretion. Ask the court how to make the request and do it early, because some courts need it days before. Until a judge says yes, plan to go in person. If you do not appear, the court can enter a default judgment.';
+var REMOTE_TIP=' You can ask the court if you may appear by Zoom or phone. It is the judge’s decision, so ask early and plan to go in person until you hear yes.';
 var LAWYER='<p class="hint lawyer">Eviction can have serious legal consequences. If you can, talk to a lawyer. Free help: <a href="https://www.indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help<span class="sr"> (opens in a new tab)</span></a> and <a href="https://www.indianalegalservices.org" target="_blank" rel="noopener noreferrer">Indiana Legal Services<span class="sr"> (opens in a new tab)</span></a>.</p>';
 function chips(list){return (list||[]).map(function(k){var s=SOURCES[k],lbl='Source '+k+': '+s.t;return s.u?'<a class="src" href="'+s.u+'" target="_blank" rel="noopener noreferrer" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+' (opens in a new tab)">'+k+'</a>':'<button type="button" class="src" data-src="'+k+'" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+'">'+k+'</button>'}).join('')}
 $('#srcList').innerHTML=Object.keys(SOURCES).map(function(k){var s=SOURCES[k];return '<li><strong>'+k+'.</strong> '+esc(s.t)+(s.u?' (<a href="'+s.u+'" target="_blank" rel="noopener noreferrer">open</a>)':'')+'</li>'}).join('');
@@ -664,6 +667,7 @@ var TIPS={
   phone:'A public library computer works. You can also call the clerk for your hearing date. Write the date on paper.',
   confused:'Ask the assistant to explain each paper, or bring them to legal aid.'
 };
+['work','ride','care','access','phone'].forEach(function(k){TIPS[k]+=REMOTE_TIP});
 var SITUATIONS={
   notice:'I only have a 10-day notice from my landlord (no court papers yet)',
   papers:'I have court papers: a notice of claim or summons (even if I also have a 10-day notice)',
@@ -694,6 +698,7 @@ var TOPICS=[
   'If a tenant does not appear, the court can enter a default judgment. That means the judge can decide the case without hearing from you.',
   'Court dockets show a paper notice mailed to the tenant after a default judgment.',
   'If you truly can’t attend, tell the clerk before the hearing. Use the assistant to find out what to ask.']},
+ {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S4'],a:[REMOTE_TEXT]},
  {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help',src:[],a:[
   'Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview for common legal problems. Legal aid groups may be able to help for free.',
   'The court clerk can tell you what self-help options exist locally. [Court phone number and address: to be added by the court.]']},
@@ -1123,13 +1128,14 @@ function initAccounts(){
 /* ---------- assistant ---------- */
 var log=[];
 var lastId=null; /* the intent of the assistant's previous answer; starts empty on every page load */
-var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:'};
+var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:',remote:'About appearing by Zoom or phone:'};
 var FOLLOW={
   notice:['What if I miss the hearing?','Where can I get free help?','What documents do I need?'],
   papers:['What happens at my hearing?','What if I miss it?','When is my hearing?'],
   hearing:['What if I miss it?','What documents do I need?','I don’t have a ride'],
   miss:['What happens at my hearing?','I can’t get off work','Where can I get free help?'],
   diversion:['What happens at my hearing?','Where can I get free help?','What documents do I need?'],
+  remote:['What if I miss it?','I can’t get off work','Where can I get free help?'],
   other:['What does my notice mean?','What happens at my hearing?','What if I miss it?'],
   not_covered:[] /* this answer already shows its own four suggestions */
 };
@@ -1230,6 +1236,9 @@ var ANSWERS={
     if(c)p.push(c);
     return {p:p,src:['S1','S2']};
   },
+  remote:function(){
+    return {p:[REMOTE_TEXT],src:['S7','S4']};
+  },
   hearing_date_missing:function(){
     return {p:['Your hearing date is printed on your court papers. Look for a date and time on the summons. Add your case in My plan to see a countdown and reminders.'],src:[]};
   },
@@ -1286,6 +1295,7 @@ function routeIntent(raw){
   if(s)return s;
   if(/(should i|what should i do|(?:will i|i will) win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q))return 'advice';
   if(/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q))return 'next_steps';
+  if(/\b(?:zoom|remote|remotely|virtual|virtually|video)\b|phone hearing|by phone|appear online|attend online|join online/.test(q))return 'remote';
   if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q))return 'documents';
   if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q))return 'employer_note';
   if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q))return 'ride';
@@ -1450,7 +1460,7 @@ function renderCourt(){
     '<p><span class="tag ok">Shared by the litigant</span> Only the items below were shared. No chat history and no contact details.</p>'+
     '<h3>Prepare for this hearing</h3><div class="prep"><p><strong>Hearing:</strong> '+fmt(parseDate(c.hearing))+', '+(c.days<0?'passed':c.days===0?'today':'in '+c.days+' day'+(c.days===1?'':'s'))+'.</p>'+
     '<p><strong>Accommodation need:</strong> '+(needA?'Yes':'None reported')+'</p><p><strong>Interpreter need:</strong> '+(needL?'Yes':'None reported')+'</p></div>'+
-    '<h3>Other things the tenant reported</h3><p>'+(oth.length?oth.join(', '):'None reported')+'</p>'+
+    '<h3>Other things the tenant reported</h3><p>'+(oth.length?oth.join(', '):'None reported')+'</p>'+(c.barriers.some(function(b){return ['work','ride','care','access','phone'].indexOf(b)>-1})?'<p class="hint">May need information about asking to appear remotely.</p>':'')+
     '<h3>Suggested next steps for staff</h3><ul class="clean">'+route.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>'+
     '<p class="hint">Suggestions are a starting point. A person at the court decides what happens next. This does not give legal advice to the litigant.</p>'+
     '<div class="row"><button class="btn primary" type="button" id="markRev">Mark packet reviewed</button><button class="btn" type="button" id="nudge">Queue a reminder text</button></div>'+
