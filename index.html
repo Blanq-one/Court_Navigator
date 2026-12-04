@@ -296,6 +296,28 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 footer.site .fine{border-top:1px solid var(--navy-line);padding-top:1rem;margin:0}
 footer.site a{display:inline-flex;align-items:center;min-height:48px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 5rem);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:var(--radius);font-weight:700;z-index:90;max-width:92vw}
+/* first-visit tour */
+.top-actions{display:flex;gap:.5rem;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+.topbar .wrap{flex-wrap:wrap}
+.topbar p{flex:1 1 18rem}
+dialog.tour{width:min(34rem,calc(100vw - 1rem));max-width:34rem;max-height:90dvh;overflow-x:hidden;overflow-y:auto;margin:auto;padding:0;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:0;font-size:1rem;line-height:1.6}
+dialog.tour[open]{animation:tourfade .15s linear}
+dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
+@keyframes tourfade{from{opacity:0}to{opacity:1}}
+.tour-head{position:sticky;top:0;z-index:1;display:flex;gap:.75rem;align-items:flex-start;justify-content:space-between;padding:1rem 1rem .5rem;background:var(--surface)}
+.tour-head h2{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.tour-head h2:focus{outline:none}
+.tour-head .btn{flex:none}
+.tour-body{padding:.25rem 1rem calc(4.5rem + env(safe-area-inset-bottom,0px))}
+.tour-count{margin:0 0 .5rem;font-weight:700;color:var(--muted)}
+.tour-count:empty{display:none}
+.tour-body h3{margin:1rem 0 .5rem}
+.tour-who,.tour-actions{display:flex;flex-direction:column;gap:.75rem}
+.tour-who .btn{min-height:56px;width:100%}
+.tour-actions{flex-direction:row;flex-wrap:wrap;align-items:stretch;margin-top:1rem}
+.tour-actions .btn{flex:none}
+.tour-actions .spacer{flex:1}
+@media (max-width:699.98px){.tour-actions{flex-direction:column}.tour-actions .btn{width:100%}.tour-actions .spacer{display:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:640px){.topbar{font-size:.8rem}}
 
@@ -334,16 +356,19 @@ footer.site a{display:inline-flex;align-items:center;min-height:48px}
 <div class="topbar" role="note">
   <div class="wrap">
     <p><strong>Student project, not run by any court or government agency.</strong> Information only, not legal advice. Questions you type are sent to an AI service. Don’t enter your name, address, or case number.</p>
+    <div class="top-actions">
+    <button type="button" class="a11y-btn" id="tourBtn"><span class="aa" aria-hidden="true">?</span>How to use this site</button>
     <div class="a11y-wrap">
       <button type="button" class="a11y-btn" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel"><span class="aa" aria-hidden="true">Aa</span>Accessibility</button>
-      <div class="a11y-panel" id="a11yPanel" role="group" aria-labelledby="a11yTitle" hidden>
-  <h2 id="a11yTitle">Accessibility</h2>
-  <div class="a11y-row"><span id="sizeLbl">Text size</span><span role="group" aria-labelledby="sizeLbl"><button class="btn" id="sizeDown" type="button" aria-label="Smaller text">A−</button> <button class="btn" id="sizeUp" type="button" aria-label="Larger text">A+</button></span></div>
-  <div class="a11y-row"><button class="btn" id="contrastBtn" type="button" aria-pressed="false">High contrast</button><button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
-  <div class="a11y-row"><button class="btn" id="listenPage" type="button">Listen to this page</button></div>
-  <div class="a11y-row"><button class="btn quiet" id="resetBtn" type="button">Reset</button><button class="btn primary" id="a11yClose" type="button">Close</button></div>
-  <p class="hint">Saved on this device only</p>
+      <div class="a11y-panel" id="a11yPanel" role="group" aria-labelledby="a11yTitle" hidden>
+  <h2 id="a11yTitle">Accessibility</h2>
+  <div class="a11y-row"><span id="sizeLbl">Text size</span><span role="group" aria-labelledby="sizeLbl"><button class="btn" id="sizeDown" type="button" aria-label="Smaller text">A−</button> <button class="btn" id="sizeUp" type="button" aria-label="Larger text">A+</button></span></div>
+  <div class="a11y-row"><button class="btn" id="contrastBtn" type="button" aria-pressed="false">High contrast</button><button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
+  <div class="a11y-row"><button class="btn" id="listenPage" type="button">Listen to this page</button></div>
+  <div class="a11y-row"><button class="btn quiet" id="resetBtn" type="button">Reset</button><button class="btn primary" id="a11yClose" type="button">Close</button></div>
+  <p class="hint">Saved on this device only</p>
 </div>
+    </div>
     </div>
   </div>
 </div>
@@ -528,6 +553,7 @@ footer.site a{display:inline-flex;align-items:center;min-height:48px}
         <li>In danger: call 911. Call or text 988</li></ul></section>
       <section aria-labelledby="f-site"><h2 id="f-site">About this site</h2><ul>
         <li><a href="#a11yBtn" id="fAcc">Accessibility</a></li>
+        <li><a href="#tour" id="fTour">How to use this site</a></li>
         <li><a href="#privacy" id="fSave">What we save</a></li>
         <li><a href="#sources">Sources</a></li></ul>
         <p class="muted">Last updated: December 4, 2026</p></section>
@@ -546,6 +572,26 @@ footer.site a{display:inline-flex;align-items:center;min-height:48px}
   <a href="#my-case" data-nav="my-case"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/></svg><span>My plan</span></a>
   <a href="#ask" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Ask a question</span></a>
 </nav>
+<dialog class="tour" id="tour" aria-labelledby="tourTitle">
+  <div class="tour-head"><h2 id="tourTitle" tabindex="-1"></h2><button type="button" class="btn quiet" id="tourSkip">Skip</button></div>
+  <div class="tour-body">
+    <p class="tour-count" id="tourCount" aria-live="polite"></p>
+    <p id="tourText"></p>
+    <div id="tourWho" hidden>
+      <h3>Who is using this site?</h3>
+      <div class="tour-who">
+        <button type="button" class="btn primary" data-path="citizen">I’m facing eviction, or helping someone who is</button>
+        <button type="button" class="btn" data-path="staff">I work at a court or legal aid</button>
+      </div>
+    </div>
+    <div class="tour-actions" id="tourActions" hidden>
+      <button type="button" class="btn" id="tourBack">Back</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="tourGo">Take me there</button>
+      <button type="button" class="btn primary" id="tourNext">Next</button>
+    </div>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
@@ -1507,6 +1553,78 @@ window.addEventListener('hashchange',route);
 if(!location.hash)history.replaceState(null,'','#learn');
 route();
 initAccounts();
+
+/* ---------- first-visit tour ---------- */
+var TOUR_KEY='cn-tour-seen',tourSeenMem=false,tourOpener=null,tourPath=null,tourI=0;
+var TOUR={
+  citizen:[
+    {t:'What you can do here',x:'Read what your court papers mean, make a simple plan for your hearing, and ask questions. '+(ACCOUNTS?'You only need an account if you want to save your plan.':'You do not need an account.')},
+    {t:'Learn',x:'Plain-English pages about the 10-day notice, court papers, your first hearing, and missing a hearing. Each answer shows its source.',go:'#learn'},
+    {t:'My plan',x:'Answer four short questions. You get a countdown to your hearing, tips for what might get in the way, and a checklist of documents to gather.',go:'#my-case'},
+    {t:'Ask a question',x:'Type your question or tap one. Answers come from court sources and show which. It will not tell you what to do in your case or predict what a judge will decide.',go:'#ask'},
+    {t:'Help and settings',x:'Use Accessibility at the top for bigger text, high contrast, and read aloud. In danger: call 911. Overwhelmed: call or text 988. Free legal help: Indiana Legal Help.',last:'Start'}
+  ],
+  staff:[
+    {t:'What this shows',x:'This view shows how the tool could help court staff and legal aid prepare for hearings. It uses sample data, and nothing here is run by a court.'},
+    {t:'What staff can see',x:'Only if a tenant chooses to share: the hearing date, any accommodation or interpreter need, and other things that may get in the way, like work or a ride.',go:'#court'},
+    {t:'What staff do not do',x:'Staff do not review documents, and this tool does not give legal advice. Point people to Indiana Legal Help or a legal aid group.'},
+    {t:'Using the queue',x:'Filter by hearing week or accommodation need, then open a packet to see what a tenant shared.',last:'Open the staff view',lastGo:'#court'}
+  ]
+};
+var tourEl=$('#tour');
+function tourRender(){
+  var who=!tourPath,steps=who?[]:TOUR[tourPath],s=steps[tourI],last=!who&&tourI===steps.length-1;
+  $('#tourTitle').textContent=who?'Welcome to Court Navigator':s.t;
+  $('#tourText').textContent=who?'Plain-English help for Indiana eviction cases. This is a student project, not run by any court or agency. Information only, not legal advice.':s.x;
+  $('#tourCount').textContent=who?'':'Step '+(tourI+1)+' of '+steps.length;
+  $('#tourWho').hidden=!who;$('#tourActions').hidden=who;
+  if(who)return;
+  $('#tourGo').hidden=!(s.go&&!last);
+  $('#tourNext').textContent=last?s.last:'Next';
+}
+function tourOpen(opener){
+  tourOpener=opener||null;tourPath=null;tourI=0;tourRender();
+  if(!tourEl.open){if(tourEl.showModal)tourEl.showModal();else tourEl.setAttribute('open','')}
+  $('#tourTitle').focus();
+}
+function tourClose(go){
+  if(tourEl.open)tourEl.close();
+  if(go&&location.hash!==go)location.hash=go;
+}
+$('#tourSkip').addEventListener('click',function(){tourClose()});
+$$('#tourWho [data-path]').forEach(function(b){b.addEventListener('click',function(){tourPath=b.getAttribute('data-path');tourI=0;tourRender();$('#tourTitle').focus()})});
+$('#tourBack').addEventListener('click',function(){
+  if(tourI>0)tourI--;else tourPath=null;
+  tourRender();$(tourPath?'#tourNext':'#tourTitle').focus();
+});
+$('#tourNext').addEventListener('click',function(){
+  var steps=TOUR[tourPath],s=steps[tourI];
+  if(tourI===steps.length-1)tourClose(s.lastGo);else{tourI++;tourRender()}
+});
+$('#tourGo').addEventListener('click',function(){tourClose(TOUR[tourPath][tourI].go)});
+tourEl.addEventListener('close',function(){
+  tourSeenMem=true;try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}
+  var o=tourOpener;tourOpener=null;
+  if(o&&o.focus&&document.contains(o))o.focus();
+});
+tourEl.addEventListener('keydown',function(e){
+  if(e.key!=='Tab')return;
+  var f=$$('button',tourEl).filter(function(b){return b.offsetParent!==null&&!b.disabled}),
+      a=document.activeElement,first=f[0],lastB=f[f.length-1];
+  if(e.shiftKey&&(a===first||a===$('#tourTitle'))){e.preventDefault();lastB.focus()}
+  else if(!e.shiftKey&&a===lastB){e.preventDefault();first.focus()}
+});
+$('#tourBtn').addEventListener('click',function(){tourOpen(this)});
+$('#fTour').addEventListener('click',function(e){e.preventDefault();tourOpen(this)});
+(function(){
+  var q=location.search;
+  function has(n){return new RegExp('(?:^|[?&])'+n+'=1(?:&|$)').test(q)}
+  if(!has('tour')){
+    if(has('demo')||has('notour')||tourSeenMem)return;
+    try{if(localStorage.getItem(TOUR_KEY)==='1')return}catch(e){}
+  }
+  tourOpen(null);
+})();
 })();
 </script>
 </body>
