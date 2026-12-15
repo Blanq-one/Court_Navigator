@@ -116,19 +116,19 @@ See [docs/setup-accounts.md](docs/setup-accounts.md). Accounts and reminders sta
 4. **S4** Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear
 5. **S5** Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study
 6. **S6** Indiana Judicial Branch, "How court staff can and cannot assist with your case"
-7. **S7** Allen Superior Court, Frequently asked questions: https://allensuperiorcourt.us/faq
+7. **S7** Allen Superior Court, Frequently asked questions: https://www.allencounty.in.gov/1052/Frequently-Asked-Questions (the court moved this page from allensuperiorcourt.us/faq, which now returns 404)
 8. **S8** Indiana Office of Court Technology, "Remote Hearings via Zoom: FAQs for the Public" (June 23, 2020)
 9. **S9** Indiana Judicial Branch, Self-Service Legal Center, "Preparing for Court"
 10. **S10** Indiana Legal Help, "Eviction Frequently Asked Questions"
 11. **S11** Indiana Legal Services, "Eviction Court Guide" (2.2026)
-12. **S12** Allen Superior Court, Language Access: https://allensuperiorcourt.us/language-access
+12. **S12** Allen Superior Court, Language Access: https://www.allencounty.in.gov/1114/Language-Access (moved from allensuperiorcourt.us/language-access, which now returns 404)
 13. **S13** Indiana Judicial Branch, court interpreter information in Burmese
 
 The links are in the footer of the site. The team checked the source pages on December 15, 2026. A court would need to review and approve all wording before real use.
 
 ## Known limitations
 
-- English only, apart from links to official translated pages.
+- English only, apart from links to official translated pages ("Help in your language" links to Spanish, Burmese and Hakha Chin pages from Indiana Legal Help, the Indiana Judicial Branch and the court; we do not machine-translate legal content).
 - Allen County details only.
 - The court staff view uses sample data. It has no live connection to any court.
 - Sign-in and reminders are off until configured.
