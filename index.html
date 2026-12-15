@@ -631,6 +631,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('button.src
 
 /* ---------- state ---------- */
 var state={other:'',otherOn:false,demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],docs:{},share:false,step:1,reviewed:{},editing:false};
+/* Documents a tenant with only a 10-day notice does not need yet (reviewer feedback, Dec 2026) */
+function notYetLabel(d){if(state.situation!=='notice')return '';if(d.id==='papers')return 'Only if a case is filed';if(d.id==='income')return 'Helpful, not required yet';return ''}
+function stillNeeded(d){return !state.docs[d.id]&&!notYetLabel(d)}
 var DOCS=[
   {id:'lease',label:'My lease',what:'Your signed rental agreement. If you can’t find it, ask your landlord for a copy in writing.'},
   {id:'ledger',label:'Rent payment records or ledger',what:'Receipts, bank or app records, or your landlord’s rent record showing what you paid and when.'},
@@ -677,12 +680,12 @@ var SITUATIONS={
 
 /* ---------- learn content ---------- */
 var TOPICS=[
- {id:'notice',q:'I got a 10-day notice taped to my door',tags:'notice 10 day taped door landlord rent pay',src:['S3'],a:[
+ {id:'notice',q:'I received a 10-day notice taped to my door',tags:'notice 10 day taped door landlord rent pay',src:['S3'],a:[
   'A 10-day notice is a message from your landlord. It is not a court paper, and it does not mean a judge has decided anything.',
   'A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent.',
   'If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10. Talk to free legal help about your options.',
   'If the 10 days pass, your landlord may file a case with the court. That is when court papers come.']},
- {id:'papers',q:'I got court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date',src:['S2'],a:[
+ {id:'papers',q:'I received court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date',src:['S2'],a:[
   'If your landlord files a case, the court issues a notice of claim and a summons. In Allen County, the papers can be posted on your door and mailed to your home.',
   'Find the hearing date on the papers first. It is the most important thing on them.',
   'Keep every paper. You will want them at the hearing.']},
@@ -869,7 +872,7 @@ function planHTML(){
   if(state.barriers.length||otherText()){
     h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
   }
-  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],nc=!y&&d.id==='papers'&&state.situation==='notice';return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(nc?'':y?' ok':' warn')+'">'+(y?'I have it':nc?'Only if a case is filed':'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],nc=!y&&notYetLabel(d);return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(nc?'':y?' ok':' warn')+'">'+(y?'I have it':nc?nc:'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see your hearing date, any accommodation or interpreter need, and other things that might get in your way (like work or a ride). Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
@@ -1173,7 +1176,7 @@ var ANSWERS={
     return {p:p,src:['S4','S1']};
   },
   next_steps:function(){
-    var p=[],st=[],miss2=DOCS.filter(function(d){return !state.docs[d.id]});
+    var p=[],st=[],miss2=DOCS.filter(stillNeeded);
     if(state.hearing)st.push(ctx()+' Put it in your calendar and keep your court papers with you.');
     else st.push('Find the hearing date on your court papers, or call the clerk, then add it in My plan.');
     if(miss2.length)st.push('Gather the documents you still need: '+miss2.map(function(d){return d.label}).join('; ')+'.');
@@ -1184,10 +1187,11 @@ var ANSWERS={
     return {p:p,src:['S1','S4']};
   },
   documents:function(){
-    var p=[],haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(function(d){return !state.docs[d.id]});
+    var p=[],haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(stillNeeded),laterL=DOCS.filter(function(d){return !state.docs[d.id]&&notYetLabel(d)});
     p.push('Here is where your documents stand ('+haveL.length+' of '+DOCS.length+').');
     if(haveL.length)p.push('You have: '+haveL.map(function(d){return d.label}).join('; ')+'.');
     p.push('Still to gather: '+(missL.length?missL.map(function(d){return d.label}).join('; '):'nothing, you’re set')+'.');
+    if(laterL.length)p.push('Not needed yet, since you only have a 10-day notice: '+laterL.map(function(d){return d.label}).join('; ')+'.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
     return {p:p,src:[]};
   },
@@ -1276,7 +1280,7 @@ function checkOff(q){
   if(have){
     var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
     if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});schedSave();
-      var p=[],miss=DOCS.filter(function(d){return !state.docs[d.id]});
+      var p=[],miss=DOCS.filter(stillNeeded);
       p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
       if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
       p.push('Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
