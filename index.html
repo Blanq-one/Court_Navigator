@@ -112,6 +112,8 @@ header.site .wrap{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:cente
   body.print-letter #remoteLetter{position:absolute;left:0;top:0;width:100%}
   body.print-letter .noprint{display:none}
 }
+.directions a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.directions .dir-addr{max-width:34rem}
 .sitesearch{display:flex;gap:.5rem;align-items:center;flex:0 1 26rem;min-width:0}
 .sitesearch input{flex:1;min-width:0;border-color:var(--on-navy)}
 .sitesearch .btn.primary{background:var(--on-navy);border-color:var(--on-navy);color:var(--navy)}
@@ -720,7 +722,7 @@ var TOPICS=[
   'If your landlord files a case, the court issues a notice of claim and a summons. In Allen County, the papers can be posted on your door and mailed to your home.',
   'Find the hearing date on the papers first. It is the most important thing on them.',
   'Keep every paper. You will want them at the hearing.']},
- {id:'hearing',q:'What happens at my first hearing?',tags:'hearing first initial court what happens settlement conference possession facilitator',src:['S1','S3'],a:[
+ {id:'hearing',directions:true,q:'What happens at my first hearing?',tags:'hearing first initial court what happens settlement conference possession facilitator',src:['S1','S3'],a:[
   'Every eviction case gets an initial hearing. A Small Claims Eviction Diversion Facilitator runs it. '+MEMO_NOTE,
   'At that hearing, the possible results include dismissal, a default judgment, or entering the Eviction Diversion Program.',
   'Whether you can stay in the home (possession) is decided first. Money owed is decided at a later hearing. Allen County sets every eviction for a settlement conference.']},
@@ -755,6 +757,7 @@ function renderTopics(filter){
   var list=TOPICS.filter(function(t){return !f||(t.q+' '+t.tags+' '+t.a.join(' ')).toLowerCase().indexOf(f)>-1});
   $('#topics').innerHTML=list.length?list.map(function(t){
     var body=t.gloss?'<dl class="gloss">'+GLOSS.map(function(g){return '<dt>'+g[0]+'</dt><dd>'+g[1]+'</dd>'}).join('')+'</dl>':t.a.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+    if(t.directions)body+=directionsHTML();
     body+=LAWYER;
     return '<details class="topic" id="t-'+t.id+'"'+(f&&list.length===1?' open':'')+'><summary>'+esc(t.q)+'</summary><div class="body" data-speak>'+body+
       '<div class="acts"><button class="btn small quiet listen" type="button">Listen</button> '+(t.src.length?'Sources:'+chips(t.src):'')+'</div></div></details>';
@@ -895,6 +898,38 @@ function downloadIcs(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
   toast('Calendar file downloaded');
 }
+/* Get directions to court (Google Maps). The address is typed into this box only: it is never put in state,
+   never saved, never sent to our functions, and never logged. It goes only into the link the person opens. */
+var MAPS='https://www.google.com/maps/dir/?api=1&destination=';
+var DIR_UID=0;
+function directionsHTML(){
+  var n=++DIR_UID,id='dir'+n;
+  var ext=' target="_blank" rel="noopener noreferrer"';
+  var sr='<span class="sr"> (opens in a new tab)</span>';
+  var preset=COURT.hearingAddress?'<p><a class="btn small" href="'+MAPS+encodeURIComponent(COURT.hearingAddress)+'"'+ext+'>Directions to '+esc(COURT.hearingPlaceName||'the courthouse')+sr+'</a><br><span class="hint">Check that this matches the address on your papers.</span></p>':'';
+  return '<div class="notice info directions" role="group" aria-labelledby="'+id+'-h" data-speak><div>'+
+    '<h3 id="'+id+'-h" style="margin-top:0">Get directions to court</h3>'+preset+
+    '<label class="field" for="'+id+'-a">Address from your court papers</label>'+
+    '<p class="hint" id="'+id+'-hint">The place of your hearing is printed on your court papers. We don’t save this address. It opens in Google Maps.</p>'+
+    '<input class="dir-addr" id="'+id+'-a" type="text" maxlength="150" autocomplete="off" placeholder="Street address, city" aria-describedby="'+id+'-hint '+id+'-msg">'+
+    '<p class="row" style="margin-top:.6rem"><a class="btn" data-dir="transit" href="'+MAPS+'&travelmode=transit"'+ext+'>Bus directions'+sr+'</a>'+
+    '<a class="btn" data-dir="driving" href="'+MAPS+'&travelmode=driving"'+ext+'>Driving directions'+sr+'</a></p>'+
+    '<p class="hint" id="'+id+'-msg" role="status"></p>'+
+    '<p><a href="'+esc(COURT.transitPlannerUrl)+'"'+ext+'>Fort Wayne bus trip planner ('+esc(COURT.transitName)+')'+sr+'</a></p>'+
+    '</div></div>';
+}
+function dirLink(a,box){var v=$('.dir-addr',box).value.trim();a.href=MAPS+encodeURIComponent(v)+'&travelmode='+a.getAttribute('data-dir')}
+document.addEventListener('input',function(e){
+  var i=e.target;if(!i.matches||!i.matches('.dir-addr'))return;
+  var box=i.closest('.directions');$$('a[data-dir]',box).forEach(function(a){dirLink(a,box)});
+  var m=$('[role=status]',box);if(m)m.textContent='';
+});
+document.addEventListener('click',function(e){ /* one handler, because chat messages re-render */
+  var a=e.target.closest&&e.target.closest('a[data-dir]');if(!a)return;
+  var box=a.closest('.directions'),i=$('.dir-addr',box);
+  if(!i.value.trim()){e.preventDefault();$('[role=status]',box).textContent='Type the address from your court papers first.';i.focus();return}
+  dirLink(a,box);
+});
 function otherText(){return state.otherOn?state.other:''}
 var REMOTE_BARRIERS=['work','ride','care','access','phone'];
 function remoteCardHTML(){
@@ -943,6 +978,7 @@ function planHTML(){
   }else{
     h+='<div class="notice bad" role="note"><p><strong>No hearing date saved.</strong> Look on your court papers for a date and time, or call the clerk. Missing a hearing can lead to a default judgment'+chips(['S4'])+'.</p></div>';
   }
+  if(['papers','judgment','unsure'].indexOf(state.situation)>-1||state.barriers.indexOf('ride')>-1)h+=directionsHTML();
   if(state.barriers.length||otherText()){
     h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
     if(!state.remote&&state.barriers.some(function(b){return REMOTE_BARRIERS.indexOf(b)>-1}))h+='<p class="hint">You can ask to appear by Zoom or phone. <button class="btn small" type="button" data-act="remote">Show me how</button></p>';
@@ -1284,7 +1320,7 @@ var ANSWERS={
     var p=[],c=ctx();
     p.push('Plan to go in person to the place printed on your court papers, unless a judge has said you can appear by Zoom or phone. Plan your trip ahead of time. If you can’t get there, tell the clerk before the hearing instead of simply not going, because a missed hearing can lead to a default judgment.');
     if(c)p.push(c);
-    return {p:p,src:['S1','S4']};
+    return {p:p,src:['S1','S4'],directions:true};
   },
   notice:function(){
     var p=[];
@@ -1389,7 +1425,7 @@ function renderLog(){
     if(m.role==='me')return '<div class="msg me"><div class="who">You</div><p>'+esc(m.text)+'</p></div>';
     if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
     var paras=(m.extra.note?'<p class="safenote"><strong>'+esc(R.NOTES[m.extra.note])+'</strong></p>':'')+(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
-    var note=m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'';
+    var note=(m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'')+(m.extra.directions?directionsHTML():'');
     var again=m.extra.short?'<p><button class="btn small" type="button" data-full="'+mi+'">Show the full answer again</button></p>':'';
     var fu=(mi===lastBot&&m.extra.followups&&m.extra.followups.length)?'<div class="chips" aria-label="Follow-up questions">'+m.extra.followups.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
     var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources. Check the source tags.</p>'+LAWYER:'';
