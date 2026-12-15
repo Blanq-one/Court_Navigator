@@ -85,6 +85,7 @@ tests/rules.test.js                safety and routing tests for rules.js
 tests/chat.test.js                 router tests (mocked Groq)
 tests/accounts.test.js             plan validation, reminders and account function tests
 tests/consent.test.js              consent text matches what court staff see
+tests/court.test.js                COURT flags stay off, no unapproved phone numbers
 tests/eval-questions.md            questions to try by hand on the live site, with expected results
 README.md                          this file
 ```
@@ -163,6 +164,20 @@ All county details used by the newer features are in one `COURT` block near the 
 2. Have that court review `TOPICS`, `ANSWERS` and `SOURCES`. Older content still mentions Allen County in its text.
 3. Keep `showCoordinatorPhone` and `showRemoteLetter` off until the court approves them.
 4. Leave `hearingPlaceName` and `hearingAddress` empty until the court confirms the building.
+5. `tests/court.test.js` checks that the flags are off, the hearing place is empty, and no unapproved phone number appears. Update it when a court approves something.
+
+## Real sharing with court staff (not built)
+
+Today the court staff view shows sample data. A tenant's "share" choice is kept on the page (and in the saved plan, if accounts are on), but nothing is sent to a court. Real sharing would need:
+
+- court staff accounts and roles (who may see which cases)
+- the tenant's clear consent, recorded and easy to withdraw
+- an audit log of who opened which packet and when
+- retention rules (how long a shared packet is kept, and who deletes it)
+- row-level security rules for staff, so staff see only shared fields for their own court
+- approval from the court's IT and the court itself
+
+The list of fields staff could see is already fixed in `SHARE_FIELDS` in `index.html`, and a test keeps the packet and the consent text in step.
 
 ## Team
 
