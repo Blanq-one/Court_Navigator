@@ -732,6 +732,17 @@ $('#q').addEventListener('input',function(e){renderTopics(e.target.value)});
 
 /* ---------- case wizard ---------- */
 function docCount(){return DOCS.filter(function(d){return state.docs[d.id]}).length}
+/* one place that decides how each document is described: have, ifCase, ifApplies or gather */
+var IF_APPLIES=['income','receipts','msgs'];
+function docStatus(d){
+  if(state.docs[d.id])return 'have';
+  if(d.id==='papers'&&state.situation==='notice')return 'ifCase';
+  if(IF_APPLIES.indexOf(d.id)>-1)return 'ifApplies';
+  return 'gather';
+}
+function docsWith(st){return DOCS.filter(function(d){return docStatus(d)===st})}
+function docNames(list){return list.map(function(d){return d.label}).join('; ')}
+var DOC_TAGS={have:['ok','I have it'],ifCase:['','Only if a case is filed'],ifApplies:['','If it applies'],gather:['warn','Gather if you can']};
 function opt(type,name,val,checked,label){
   return '<label class="opt"><input type="'+type+'" name="'+name+'" value="'+val+'"'+(checked?' checked':'')+'><span>'+label+'</span></label>';
 }
@@ -871,7 +882,7 @@ function planHTML(){
   if(state.barriers.length||otherText()){
     h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
   }
-  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],nc=!y&&d.id==='papers'&&state.situation==='notice';return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(nc?'':y?' ok':' warn')+'">'+(y?'I have it':nc?'Only if a case is filed':'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see your hearing date, any accommodation or interpreter need, and other things that might get in your way (like work or a ride). Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
@@ -879,7 +890,7 @@ function planHTML(){
     ['What you got',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
     ['Hearing date',state.hearing?fmt(parseDate(state.hearing)):(state.situation==='notice'?'No hearing yet':(state.unknownDate?'I can’t find the date':'Not added')),2],
     ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
-    ['Documents and sharing',docCount()+' of '+DOCS.length+' documents. Sharing with court staff: '+(state.share?'On':'Off'),4]
+    ['Documents and sharing',docCount()+' checked off. Sharing with court staff: '+(state.share?'On':'Off'),4]
   ];
   h+='<h3>Your answers</h3><p class="hint">Change any one answer. You won’t have to answer the others again.</p><ul class="answers">'+ans.map(function(a){return '<li><span><span class="q">'+a[0]+'</span><span class="a">'+esc(a[1])+'</span></span><button class="btn small" type="button" data-edit="'+a[2]+'" aria-label="Change: '+esc(a[0])+'">Change</button></li>'}).join('')+'</ul>';
   h+='<div class="row"><button class="btn primary" data-act="ask" type="button">Ask a question</button><button class="btn" data-act="share" type="button">'+(state.share?'Stop sharing':'Share with court staff')+'</button></div>';
@@ -1173,10 +1184,11 @@ var ANSWERS={
     return {p:p,src:['S4','S1']};
   },
   next_steps:function(){
-    var p=[],st=[],miss2=DOCS.filter(function(d){return !state.docs[d.id]});
+    var p=[],st=[],miss2=docsWith('gather');
     if(state.hearing)st.push(ctx()+' Put it in your calendar and keep your court papers with you.');
+    else if(state.situation==='notice')st.push('With only a 10-day notice, there’s no hearing date yet. If your landlord files a case, the date will be on the court papers.');
     else st.push('Find the hearing date on your court papers, or call the clerk, then add it in My plan.');
-    if(miss2.length)st.push('Gather the documents you still need: '+miss2.map(function(d){return d.label}).join('; ')+'.');
+    if(miss2.length)st.push('Gather these if you can: '+docNames(miss2)+'.');
     if(state.barriers.length)st.push('Deal with what is in the way early: '+state.barriers.map(function(b){return short(b).toLowerCase()}).join(', ')+'. If you can’t solve one, tell the clerk before the hearing.');
     st.push('Talk to free legal help about your own situation. I can explain papers and rules, but I can’t advise you.');
     p.push('These are preparation steps, not legal advice. Here is a list based on your case:');
@@ -1184,10 +1196,12 @@ var ANSWERS={
     return {p:p,src:['S1','S4']};
   },
   documents:function(){
-    var p=[],haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(function(d){return !state.docs[d.id]});
-    p.push('Here is where your documents stand ('+haveL.length+' of '+DOCS.length+').');
-    if(haveL.length)p.push('You have: '+haveL.map(function(d){return d.label}).join('; ')+'.');
-    p.push('Still to gather: '+(missL.length?missL.map(function(d){return d.label}).join('; '):'nothing, you’re set')+'.');
+    var p=[],haveL=docsWith('have'),gatherL=docsWith('gather'),applyL=docsWith('ifApplies');
+    p.push('Here is where your documents stand.');
+    if(haveL.length)p.push('You have: '+docNames(haveL)+'.');
+    if(gatherL.length)p.push('Good to gather if you can: '+docNames(gatherL)+'.');
+    if(applyL.length)p.push('Only if they apply to you: '+docNames(applyL)+'.');
+    if(state.situation==='notice'&&!state.docs.papers)p.push('You don’t need court papers unless your landlord files a case.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
     return {p:p,src:[]};
   },
@@ -1269,9 +1283,9 @@ function checkOff(q){
   if(have){
     var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
     if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});schedSave();
-      var p=[],miss=DOCS.filter(function(d){return !state.docs[d.id]});
-      p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
-      if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
+      var p=[],miss=docsWith('gather');
+      p.push('Got it. I checked that off your list.');
+      if(miss.length)p.push('Good to gather if you can: '+docNames(miss)+'.');
       p.push('Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
       return {p:p,src:[]};}
   }
