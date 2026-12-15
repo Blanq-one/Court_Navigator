@@ -7,7 +7,8 @@ const crypto = require('node:crypto');
 const SITUATIONS = ['notice', 'papers', 'judgment', 'unsure'];
 const BARRIERS = ['work', 'ride', 'care', 'access', 'lang', 'phone', 'confused'];
 const DOCS = ['lease', 'ledger', 'notice', 'papers', 'income', 'id', 'msgs', 'receipts'];
-const PLAN_KEYS = ['user_id', 'situation', 'hearing_date', 'barriers', 'docs', 'share', 'remote_request', 'reminders_on', 'updated_at'];
+const LANGUAGES = ['es', 'my', 'other'];
+const PLAN_KEYS = ['user_id', 'situation', 'hearing_date', 'barriers', 'docs', 'share', 'remote_request', 'language', 'reminders_on', 'updated_at'];
 
 // ---------- plan validation (same allowed lists as supabase/schema.sql) ----------
 function validDate(s) {
@@ -30,6 +31,7 @@ function validatePlan(p) {
   if (p.barriers !== undefined && !listOk(p.barriers, BARRIERS)) return false;
   if (p.docs !== undefined && !listOk(p.docs, DOCS)) return false;
   if (p.share !== undefined && typeof p.share !== 'boolean') return false;
+  if (p.language !== undefined && p.language !== null && LANGUAGES.indexOf(p.language) < 0) return false;
   if (p.remote_request !== undefined && typeof p.remote_request !== 'boolean') return false;
   if (p.reminders_on !== undefined && typeof p.reminders_on !== 'boolean') return false;
   return true;

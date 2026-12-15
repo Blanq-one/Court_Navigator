@@ -28,12 +28,16 @@ const json = function (body, status) {
 };
 
 // ---------- validatePlan ----------
-const good = { situation: 'papers', hearing_date: '2026-07-01', barriers: ['work', 'ride'], docs: ['lease', 'id'], share: true, remote_request: true, reminders_on: false };
+const good = { situation: 'papers', hearing_date: '2026-07-01', barriers: ['work', 'ride'], docs: ['lease', 'id'], share: true, remote_request: true, language: 'es', reminders_on: false };
 
 test('validatePlan accepts a good plan and an empty plan', function () {
   assert.equal(lib.validatePlan(good), true);
   assert.equal(lib.validatePlan({ situation: null, hearing_date: null, barriers: [], docs: [], share: false, reminders_on: false }), true);
   assert.equal(lib.validatePlan({}), true);
+});
+
+test('validatePlan accepts each saved language code and null', function () {
+  ['es', 'my', 'other', null].forEach(function (l) { assert.equal(lib.validatePlan(Object.assign({}, good, { language: l })), true, String(l)); });
 });
 
 test('validatePlan rejects bad values', function () {
@@ -48,6 +52,10 @@ test('validatePlan rejects bad values', function () {
     { docs: ['lease', 'ledger', 'notice', 'papers', 'income', 'id', 'msgs', 'receipts', 'lease'] },
     { barriers: 'work' },
     { share: 'yes' },
+    { language: 'Spanish' },
+    { language: 'fr' },
+    { language: 5 },
+    { language: ['es'] },
     { remote_request: 'yes' },
     { remote_request: 1 },
     { remote_request: null },

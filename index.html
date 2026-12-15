@@ -636,6 +636,8 @@ var SOURCES={
   S5:{t:'Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study',u:'https://law.nd.edu/assets/559046/coding_evictions_st_joseph_county_court_watch_eviction_study.pdf'},
   S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'},
   S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://allensuperiorcourt.us/faq'},
+  S12:{t:'Allen Superior Court, Language Access',u:'https://allensuperiorcourt.us/language-access'},
+  S13:{t:'Indiana Judicial Branch, court interpreter information in Burmese',u:'https://www.in.gov/courts/services/burmese'},
   S8:{t:'Indiana Office of Court Technology, Remote Hearings via Zoom: FAQs for the Public (June 23, 2020)',u:'https://www.in.gov/courts/files/remote-hearings-faqs.pdf'}
 };
 var MEMO_NOTE='A 2022 Allen Superior Court memo says first hearings in eviction cases are held in person. Check your papers.';
@@ -655,7 +657,7 @@ $('#srcList').innerHTML=Object.keys(SOURCES).map(function(k){var s=SOURCES[k];re
 document.addEventListener('click',function(e){var b=e.target.closest('button.src');if(!b)return;var k=b.getAttribute('data-src');toast(k+': '+SOURCES[k].t,6000)});
 
 /* ---------- state ---------- */
-var state={other:'',otherOn:false,demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],remote:false,docs:{},share:false,step:1,reviewed:{},editing:false};
+var state={other:'',otherOn:false,demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],remote:false,language:'',languageOther:'',docs:{},share:false,step:1,reviewed:{},editing:false};
 var DOCS=[
   {id:'lease',label:'My lease',what:'Your signed rental agreement. If you can’t find it, ask your landlord for a copy in writing.'},
   {id:'ledger',label:'Rent payment records or ledger',what:'Receipts, bank or app records, or your landlord’s rent record showing what you paid and when.'},
@@ -679,11 +681,11 @@ $('#stepsRail').innerHTML=stepsHTML;$('#stepsCompact').innerHTML=stepsHTML;
    fields (see sec() in renderCourt, and tests/consent.test.js). Free-text boxes are never shared or saved. */
 var SHARE_FIELDS=[
   {id:'date',you:'your hearing date',staff:'the hearing date'},
-  {id:'need',you:'any accommodation or interpreter need',staff:'any accommodation or interpreter need'},
+  {id:'need',you:'any accommodation or interpreter need (including the language)',staff:'any accommodation or interpreter need (including the language)'},
   {id:'remote',you:'whether you plan to ask to appear by Zoom or phone',staff:'whether the tenant plans to ask to appear by Zoom or phone'},
   {id:'other',you:'other things that might get in your way (like work or a ride)',staff:'other things that might get in the way (like work or a ride)'}
 ];
-var NEVER_SHARED='What you type in the “Something else” box is never shared or saved.';
+var NEVER_SHARED='What you type in the “Something else” box or the other-language box is never shared or saved.';
 function shareList(who){var a=SHARE_FIELDS.map(function(f){return f[who]});return a.length>1?a.slice(0,-1).join(', ')+', and '+a[a.length-1]:a[0]}
 var BARRIERS=[
   {id:'work',label:'I can’t get time off work'},
@@ -694,12 +696,25 @@ var BARRIERS=[
   {id:'phone',label:'I don’t have reliable phone or internet'},
   {id:'confused',label:'The papers confuse me'}
 ];
+var INTERP_PARTS=[
+  'You can ask the court for an interpreter. Tell court staff as early as you can which language you need.',
+  'Allen Superior Court’s FAQ says an interpreter will be provided at no cost if you tell court staff you need one. Its language access page lists specific case types, so ask early and ask whether your hearing is covered. Court interpreters can’t give legal advice.',
+  'If you need an American Sign Language interpreter, tell the court as soon as possible.',
+  'Court interpreters repeat what is said in court in your language.',
+  'In My plan, choose “I need help in another language” to add it to your plan.'
+];
+var LANGS={es:'Spanish',my:'Burmese'};
+function langName(){return state.language==='other'?(state.languageOther||''):(LANGS[state.language]||'')}
+function langTip(){
+  var n=langName(),who=state.language==='other'?(n?'an interpreter for '+n:'an interpreter'):(n?'a '+n+' interpreter':'an interpreter');
+  return 'Ask court staff as early as you can for '+who+', and ask whether your hearing is covered. Court interpreters can’t give legal advice.';
+}
 var TIPS={
   work:'Plan to go in person. Ask the court clerk how to ask for a different date, and do it as early as you can. The assistant can draft a short note for your employer.',
   ride:'Plan your trip to the courthouse ahead of time, and check the location printed on your papers. If you can’t get there, tell the clerk before the hearing.',
   care:'Plan care for the hearing day. Ask the court ahead of time what is allowed in the courtroom.',
   access:'Courts are generally required to provide reasonable accommodations. Tell the clerk early what you need.',
-  lang:'Ask the clerk early about an interpreter.',
+  lang:'',
   phone:'A public library computer works. You can also call the clerk for your hearing date. Write the date on paper.',
   confused:'Use Ask a question to have each paper explained, or bring them to legal aid.'
 };
@@ -735,6 +750,7 @@ var TOPICS=[
   'Court dockets show a paper notice mailed to the tenant after a default judgment.',
   'If you truly can’t attend, tell the clerk before the hearing. Use the assistant to find out what to ask.']},
  {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S1','S4'],a:REMOTE_PARTS},
+ {id:'interpreter',q:'Can I get an interpreter?',tags:'interpreter translation translate spanish burmese language sign language asl english',src:['S12','S13','S7'],a:INTERP_PARTS},
  {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help legal line bar association',src:['S7'],a:[
   'Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview for common legal problems. Legal aid groups may be able to help for free.',
   'The court clerk can tell you what self-help options exist locally. [Court phone number and address: to be added by the court.]',COURT.legalLine]},
@@ -781,6 +797,13 @@ var DOC_TAGS={have:['ok','I have it'],ifCase:['','Only if a case is filed'],ifAp
 function opt(type,name,val,checked,label){
   return '<label class="opt"><input type="'+type+'" name="'+name+'" value="'+val+'"'+(checked?' checked':'')+'><span>'+label+'</span></label>';
 }
+function langBoxHTML(){
+  return '<fieldset id="langBox"'+(state.barriers.indexOf('lang')>-1?'':' hidden')+'><legend>Which language?</legend>'+
+    opt('radio','lng','es',state.language==='es','Spanish (Español)')+
+    opt('radio','lng','my',state.language==='my','Burmese (<span lang="my">မြန်မာ</span>)')+
+    opt('radio','lng','other',state.language==='other','Another language')+
+    '<div id="langOtherBox"'+(state.language==='other'?'':' hidden')+'><label class="field" for="langOtherTxt">Which language?</label><p class="hint" id="langOtherHint">This stays on this page only.</p><input id="langOtherTxt" type="text" maxlength="40" autocomplete="off" aria-describedby="langOtherHint" value="'+esc(state.languageOther)+'"></div></fieldset>';
+}
 function renderCase(){
   var el=$('#caseBody');
   var s=state.step,total=4,bar='';
@@ -804,6 +827,7 @@ function renderCase(){
     h+=bar+'<p class="hint">Step 3 of 4</p><form id="stepForm"><fieldset><legend>What might get in the way of going to court?</legend><p class="hint">Pick any that apply, or none. This only helps us give you useful tips.</p>'+
       BARRIERS.map(function(b){return opt('checkbox','bar',b.id,state.barriers.indexOf(b.id)>-1,esc(b.label))}).join('')+opt('checkbox','other','1',state.otherOn,'Something else')+
       '<div id="otherBox"'+(state.otherOn?'':' hidden')+'><label class="field" for="otherTxt">Tell us in a few words</label><p class="hint" id="otherHint">This stays on this page only. Don’t include names or case numbers.</p><input id="otherTxt" type="text" maxlength="120" autocomplete="off" aria-describedby="otherHint" value="'+esc(state.other)+'"></div></fieldset>'+
+      langBoxHTML()+
       '<fieldset><legend>Do you want to ask the judge to let you appear by Zoom or phone?</legend><label class="opt"><input type="checkbox" id="rmt" aria-describedby="rmtHint"'+(state.remote?' checked':'')+'><span>Yes, I want to ask</span></label><p class="hint" id="rmtHint">It’s the judge’s decision. Until a judge says yes, plan to go in person.</p></fieldset>'+
       '<div class="row"><button class="btn" type="button" data-back>Back</button><button class="btn primary" type="submit">Next</button></div></form>';
   }else if(s===4){
@@ -824,13 +848,18 @@ function renderCase(){
   var ld=$('#loadDemo');if(ld)ld.addEventListener('click',loadDemo);
   var ap=$('#alsoPapers');if(ap)ap.addEventListener('click',function(){state.situation='papers';renderCase();var hd=$('#hd');if(hd)hd.focus()});
   var oc=$('input[name=other]',el);if(oc)oc.addEventListener('change',function(){$('#otherBox').hidden=!oc.checked;if(oc.checked)$('#otherTxt').focus()});
+  var lc=$('input[name=bar][value=lang]',el);if(lc)lc.addEventListener('change',function(){$('#langBox').hidden=!lc.checked});
+  $$('input[name=lng]',el).forEach(function(r){r.addEventListener('change',function(){$('#langOtherBox').hidden=!(r.value==='other'&&r.checked);if(r.value==='other'&&r.checked)$('#langOtherTxt').focus()})});
   var f=$('#stepForm');
   if(f){
     f.addEventListener('submit',function(e){
       e.preventDefault();
       if(s===1){var r=f.querySelector('input[name=sit]:checked');if(!r){toast('Pick one to continue');return}state.situation=r.value}
       if(s===2&&state.situation!=='notice'){state.hearing=$('#hd').value;state.unknownDate=$('#unk').checked}
-      if(s===3){state.barriers=$$('input[name=bar]:checked',f).map(function(i){return i.value});state.otherOn=f.querySelector('input[name=other]').checked;state.other=state.otherOn?$('#otherTxt').value.trim().slice(0,120):'';state.remote=$('#rmt').checked}
+      if(s===3){state.barriers=$$('input[name=bar]:checked',f).map(function(i){return i.value});state.otherOn=f.querySelector('input[name=other]').checked;state.other=state.otherOn?$('#otherTxt').value.trim().slice(0,120):'';state.remote=$('#rmt').checked;
+        var lr=f.querySelector('input[name=lng]:checked');
+        state.language=state.barriers.indexOf('lang')>-1&&lr?lr.value:'';
+        state.languageOther=state.language==='other'?$('#langOtherTxt').value.trim().slice(0,40):''}
       if(s===4){state.docs={};$$('input[name=doc]:checked',f).forEach(function(i){state.docs[i.value]=true});state.share=$('#shr').checked}
       state.demo=false;schedSave();
       if(state.editing){state.editing=false;state.step=5;renderCase();window.scrollTo(0,0);toast('Saved. Your plan is updated');return}
@@ -980,7 +1009,7 @@ function planHTML(){
   }
   if(['papers','judgment','unsure'].indexOf(state.situation)>-1||state.barriers.indexOf('ride')>-1)h+=directionsHTML();
   if(state.barriers.length||otherText()){
-    h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
+    h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(b==='lang'?langTip():TIPS[b])+(b==='lang'?chips(['S12','S13','S7']):'')+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
     if(!state.remote&&state.barriers.some(function(b){return REMOTE_BARRIERS.indexOf(b)>-1}))h+='<p class="hint">You can ask to appear by Zoom or phone. <button class="btn small" type="button" data-act="remote">Show me how</button></p>';
   }
   if(state.remote)h+=remoteCardHTML();
@@ -991,7 +1020,7 @@ function planHTML(){
   var ans=[
     ['What you received',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
     ['Hearing date',state.hearing?fmt(parseDate(state.hearing)):(state.situation==='notice'?'No hearing yet':(state.unknownDate?'I can’t find the date':'Not added')),2],
-    ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
+    ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return b==='lang'?'Interpreter'+(state.language?' ('+(langName()||'other')+')':''):BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
     ['Zoom or phone',state.remote?'Asking':'Not asking',3],
     ['Documents and sharing',docCount()+' checked off. Sharing with court staff: '+(state.share?'On':'Off'),4]
   ];
@@ -1009,10 +1038,12 @@ var SB_SRI='sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688s
 var PENDING_KEY='cn-pending';
 var acct={sb:null,user:null,token:'',reminders:false,err:false,sent:false,sendErr:'',conflict:null,fromLink:false,timer:0};
 
+var LANGS_OK=['es','my','other']; /* only the code is ever saved, never the name typed for "other" */
 /* the only things we ever store about a plan */
 function planRow(){
   return {situation:state.situation||null,hearing_date:state.hearing||null,barriers:state.barriers.slice(),
-    docs:DOCS.filter(function(d){return state.docs[d.id]}).map(function(d){return d.id}),share:!!state.share,remote_request:!!state.remote};
+    docs:DOCS.filter(function(d){return state.docs[d.id]}).map(function(d){return d.id}),share:!!state.share,remote_request:!!state.remote,
+    language:(state.barriers.indexOf('lang')>-1&&LANGS_OK.indexOf(state.language)>-1)?state.language:null};
 }
 /* the demo buttons show only when signed out, or when accounts are not configured */
 function demoHidden(){return !DEMO_MODE||(ACCOUNTS&&!!acct.user)}
@@ -1058,6 +1089,7 @@ function applyRow(r){
   (Array.isArray(r.docs)?r.docs:[]).forEach(function(d){if(DOCS.some(function(x){return x.id===d}))state.docs[d]=true});
   state.share=r.share===true;
   state.remote=r.remote_request===true;
+  state.language=(LANGS_OK.indexOf(r.language)>-1&&state.barriers.indexOf('lang')>-1)?r.language:'';state.languageOther='';
   state.demo=false;
   state.step=state.situation?5:1;state.editing=false;
 }
@@ -1121,7 +1153,7 @@ function acctInner(){
       '<div class="row"><button class="btn" type="button" id="acctOut">Sign out</button><button class="btn" type="button" id="acctDel">Delete my account and data</button></div>';
   }
   h+='<p class="hint legal-link"><a href="#privacy" id="privLink">What we save</a></p>'+
-    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you received, your hearing date, what might get in the way, whether you plan to ask to appear by Zoom or phone, and which documents you have. We never save your chat. Reminder emails never include case details. If you turn on sharing, court staff may see '+shareList('staff')+'. '+NEVER_SHARED+' You can delete everything at any time.</p></div></details>';
+    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you received, your hearing date, what might get in the way, whether you plan to ask to appear by Zoom or phone, which interpreter language you need, and which documents you have. We never save your chat. Reminder emails never include case details. If you turn on sharing, court staff may see '+shareList('staff')+'. '+NEVER_SHARED+' You can delete everything at any time.</p></div></details>';
   return h;
 }
 function renderAcct(){
@@ -1218,7 +1250,7 @@ function onAuth(ev,session){
   loadAfterSignIn();
 }
 function resetAll(){
-  state.name='';state.phone='';state.situation='';state.hearing='';state.unknownDate=false;state.barriers=[];state.remote=false;state.other='';state.otherOn=false;state.docs={};
+  state.name='';state.phone='';state.situation='';state.hearing='';state.unknownDate=false;state.barriers=[];state.remote=false;state.language='';state.languageOther='';state.other='';state.otherOn=false;state.docs={};
   state.share=false;state.demo=false;state.step=1;state.editing=false;state.reviewed={};
   log=[];lastId=null;selected=null;clearPending();
   acct.user=null;acct.token='';acct.conflict=null;acct.err=false;acct.reminders=false;acct.sent=false;
@@ -1245,7 +1277,7 @@ function initAccounts(){
 /* ---------- assistant ---------- */
 var log=[];
 var lastId=null; /* the intent of the assistant's previous answer; starts empty on every page load */
-var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:',remote:'About appearing by Zoom or phone:'};
+var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:',remote:'About appearing by Zoom or phone:',interpreter:'About interpreters:'};
 var FOLLOW={
   notice:['What if I miss the hearing?','Where can I get free help?','What documents do I need?'],
   papers:['What happens at my hearing?','What if I miss it?','When is my hearing?'],
@@ -1253,10 +1285,11 @@ var FOLLOW={
   miss:['What happens at my hearing?','I can’t get off work','Where can I get free help?'],
   diversion:['What happens at my hearing?','Where can I get free help?','What documents do I need?'],
   remote:['What if I miss it?','I can’t get off work','Where can I get free help?'],
+  interpreter:['What happens at my hearing?','Can I appear by Zoom or phone?','Where can I get free help?'],
   other:['What does my notice mean?','What happens at my hearing?','What if I miss it?'],
   not_covered:[] /* this answer already shows its own four suggestions */
 };
-var SUGGEST=['What does my notice mean?','What happens at my hearing?','What if I miss it?','Where can I get free help?','I can’t get off work','I don’t have a ride','Help me gather my documents','What’s next for me?','Should I just ignore this?'];
+var SUGGEST=['What does my notice mean?','What happens at my hearing?','What if I miss it?','Where can I get free help?','I can’t get off work','I don’t have a ride','Help me gather my documents','What’s next for me?','Should I just ignore this?','Can I get an interpreter?','Can I appear by Zoom or phone?'];
 function ctx(){
   if(state.hearing){var n=daysUntil(state.hearing);if(n>0)return 'Your hearing is on '+fmt(parseDate(state.hearing))+', '+n+' day'+(n===1?'':'s')+' away.';if(n===0)return 'Your hearing is today.';return 'The hearing date you saved, '+fmt(parseDate(state.hearing))+', has passed. Contact the clerk about the status of your case.'}
   return '';
@@ -1356,6 +1389,9 @@ var ANSWERS={
   },
   remote:function(){
     return {p:REMOTE_PARTS.slice(),src:['S7','S1','S4']};
+  },
+  interpreter:function(){
+    return {p:INTERP_PARTS.slice(),src:['S12','S13','S7']};
   },
   hearing_date_missing:function(){
     return {p:['Your hearing date is printed on your court papers. Look for a date and time on the summons. Add your case in My plan to see a countdown and reminders.'],src:[]};
@@ -1508,9 +1544,9 @@ function demoCases(){
   var iso=function(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   return [
     {id:'a',name:'T. Alvarez (demo)',hearing:iso(3),barriers:['ride']},
-    {id:'b',name:'R. Whitfield (demo)',hearing:iso(6),barriers:['work','confused','lang'],remote:true},
+    {id:'b',name:'R. Whitfield (demo)',hearing:iso(6),barriers:['work','confused','lang'],remote:true,language:'es'},
     {id:'c',name:'M. Okafor (demo)',hearing:iso(12),barriers:[]},
-    {id:'d',name:'S. Lindqvist (demo)',hearing:iso(5),barriers:['access','lang']}
+    {id:'d',name:'S. Lindqvist (demo)',hearing:iso(5),barriers:['access','lang'],language:'my'}
   ];
 }
 var DEMO=demoCases();
@@ -1520,7 +1556,7 @@ function needsHelp(c){return c.barriers.indexOf('access')>-1||c.barriers.indexOf
 function queueList(){
   var list=DEMO.slice();
   if(state.signedIn&&state.share&&state.hearing){
-    list.push({id:'me',name:(state.name||'Jordan')+' (you, shared)',hearing:state.hearing,barriers:state.barriers.slice(),remote:!!state.remote,mine:true});
+    list.push({id:'me',name:(state.name||'Jordan')+' (you, shared)',hearing:state.hearing,barriers:state.barriers.slice(),remote:!!state.remote,language:state.language,mine:true});
   }
   return list.map(function(c){c.days=daysUntil(c.hearing);
     var risk=c.barriers.filter(function(b){return ['work','ride','phone','care','access','lang'].indexOf(b)>-1}).length>0;
@@ -1529,7 +1565,7 @@ function queueList(){
 function flags(c){
   var f=[];
   if(c.attention)f.push('<span class="tag bad">Reach out before hearing</span>');
-  c.barriers.forEach(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];f.push('<span class="tag warn">'+esc(short(x.id))+'</span>')});
+  c.barriers.forEach(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];f.push('<span class="tag warn">'+esc(short(x.id))+(b==='lang'&&c.language?': '+esc(LANGS[c.language]||'other'):'')+'</span>')});
   if(!f.length)f.push('<span class="tag ok">None</span>');
   return f.join(' ');
 }
@@ -1552,7 +1588,7 @@ function renderCourt(){
   if(!c){$('#packet').innerHTML='<h2>Case packet</h2><p>Select a case to see what the litigant has shared and suggested next steps.</p>';return}
   var route=[];
   if(c.barriers.indexOf('access')>-1)route.push('Accommodation request: confirm with the court’s accommodation contact.');
-  if(c.barriers.indexOf('lang')>-1)route.push('Schedule an interpreter for the hearing.');
+  if(c.barriers.indexOf('lang')>-1)route.push('Schedule '+(LANGS[c.language]?'a '+LANGS[c.language]+' interpreter':'an interpreter')+' for the hearing.');
   if(c.barriers.indexOf('work')>-1||c.barriers.indexOf('ride')>-1||c.barriers.indexOf('care')>-1)route.push('Higher chance of a missed hearing. Consider a reminder call or a rescheduling conversation, per court policy.');
   if(c.remote)route.push('The tenant plans to ask the judge to appear by Zoom or phone. This is the judge’s decision.');
   if(c.barriers.indexOf('confused')>-1)route.push('Point to the diversion facilitator briefing and free legal help before the hearing.');
@@ -1566,7 +1602,7 @@ function renderCourt(){
   $('#packet').innerHTML='<h2>Packet: '+esc(c.name)+'</h2>'+
     '<p><span class="tag ok">Shared by the litigant</span> Only the items below were shared. No chat history and no contact details.</p>'+
     '<h3>Prepare for this hearing</h3><div class="prep">'+sec('date','<p><strong>Hearing:</strong> '+fmt(parseDate(c.hearing))+', '+(c.days<0?'passed':c.days===0?'today':'in '+c.days+' day'+(c.days===1?'':'s'))+'.</p>')+
-    sec('need','<p><strong>Accommodation need:</strong> '+(needA?'Yes':'None reported')+'</p><p><strong>Interpreter need:</strong> '+(needL?'Yes':'None reported')+'</p>')+
+    sec('need','<p><strong>Accommodation need:</strong> '+(needA?'Yes':'None reported')+'</p><p><strong>Interpreter need:</strong> '+(needL?'Yes'+(LANGS[c.language]?' ('+LANGS[c.language]+')':c.language==='other'?' (other: name typed on this device)':''):'None reported')+'</p>')+
     sec('remote','<p><strong>Wants to ask to appear by Zoom or phone:</strong> '+(c.remote?'Yes':'No')+'</p>')+'</div>'+
     '<h3>Other things the tenant reported</h3>'+sec('other','<p>'+(oth.length?oth.join(', '):'None reported')+'</p>'+(c.barriers.some(function(b){return ['work','ride','care','access','phone'].indexOf(b)>-1})?'<p class="hint">May need information about asking to appear remotely.</p>':''))+
     '<h3>Suggested next steps for staff</h3><ul class="clean">'+route.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>'+

@@ -50,6 +50,7 @@
     if (/no point (?:in )?going|point in going|(?:do|should) i (?:still |even )*(?:have to )?go\b|still have to go/.test(q)) return 'miss';
     if (/threat\w*[^.?!]{0,20}(?:evict|kick)|going to evict|wants? to evict|(?:going|trying) to kick/.test(q)) return 'notice';
     if (/(?:scared|afraid|nervous|worried) (?:of|about) (?:going to )?(?:court|the hearing|my hearing)/.test(q)) return 'hearing';
+    if (/interpret|translat|traduc|traduz|\bspanish\b|espa[nñ]ol|burmese|myanmar|sign language|\basl\b|(?:another|other|my) language|speak english/.test(q)) return 'interpreter';
     if (/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q)) return 'next_steps';
     if (/\b(?:zoom|remote|remotely|virtual|virtually|video)\b|phone hearing|by phone|appear online|attend online|join online/.test(q)) return 'remote';
     if (/(document|gather|bring|checklist|paperwork|what do i need)/.test(q)) return 'documents';

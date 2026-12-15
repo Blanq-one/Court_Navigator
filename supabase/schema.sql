@@ -14,12 +14,18 @@ create table if not exists public.plans (
                        and cardinality(docs) <= 8),
   share         boolean not null default false,
   remote_request boolean not null default false,
+  language      text check (language is null or language in ('es', 'my', 'other')),
   reminders_on  boolean not null default false,
   updated_at    timestamptz not null default now()
 );
 
 -- Added later (safe to run again): whether the person plans to ask to appear by Zoom or phone.
 alter table public.plans add column if not exists remote_request boolean not null default false;
+
+-- Added later (safe to run again): the interpreter language code. The name typed for "other" is never saved.
+alter table public.plans add column if not exists language text;
+alter table public.plans drop constraint if exists plans_language_check;
+alter table public.plans add constraint plans_language_check check (language is null or language in ('es', 'my', 'other'));
 
 alter table public.plans enable row level security;
 
