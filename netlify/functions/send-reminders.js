@@ -10,9 +10,9 @@ const PHRASE = { week: 'in 7 days', day: 'tomorrow', today: 'today' };
 
 function buildEmail(kind, siteUrl, unsubUrl) {
   const when = PHRASE[kind];
-  const text = 'Your court hearing is ' + when + '. Check the time and place printed on your court papers. The hearing is in person.\n\n' +
+  const text = 'Your court hearing is ' + when + '. Check the time and place printed on your court papers. Plan to go in person unless the judge has said you can appear by Zoom or phone.\n\n' +
     'Free help: indianalegalhelp.org\nOpen Court Navigator: ' + siteUrl + '\n\nTo stop these emails: ' + unsubUrl + '\n';
-  const html = '<p>Your court hearing is ' + when + '. Check the time and place printed on your court papers. The hearing is in person.</p>' +
+  const html = '<p>Your court hearing is ' + when + '. Check the time and place printed on your court papers. Plan to go in person unless the judge has said you can appear by Zoom or phone.</p>' +
     '<p>Free help: indianalegalhelp.org<br>Open Court Navigator: <a href="' + siteUrl + '">' + siteUrl + '</a></p>' +
     '<p>To stop these emails: <a href="' + unsubUrl + '">unsubscribe</a></p>';
   return { subject: 'Reminder: your court hearing', text: text, html: html };

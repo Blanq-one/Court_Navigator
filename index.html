@@ -103,6 +103,17 @@ header.site .wrap{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:cente
 .brand .mark{width:40px;height:40px;border-radius:0;background:var(--on-navy);color:var(--navy);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;flex:none}
 .brand b{font-family:var(--serif);font-size:1.5rem;line-height:1.1;display:block}
 .brand span{display:block;font-size:.95rem;color:var(--on-navy-muted)}
+.safenote{margin:0 0 .6rem;padding:.5rem .7rem;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px}
+.letter{border:1px solid var(--line);padding:.8rem 1rem;margin:.6rem 0;background:var(--surface,transparent)}
+.letter p{margin:.7rem 0}
+@media print{
+  body.print-letter *{visibility:hidden}
+  body.print-letter #remoteLetter,body.print-letter #remoteLetter *{visibility:visible}
+  body.print-letter #remoteLetter{position:absolute;left:0;top:0;width:100%}
+  body.print-letter .noprint{display:none}
+}
+.directions a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.directions .dir-addr{max-width:34rem}
 .sitesearch{display:flex;gap:.5rem;align-items:center;flex:0 1 26rem;min-width:0}
 .sitesearch input{flex:1;min-width:0;border-color:var(--on-navy)}
 .sitesearch .btn.primary{background:var(--on-navy);border-color:var(--on-navy);color:var(--navy)}
@@ -154,6 +165,7 @@ body[data-view="court"] .layout{max-width:1040px}
 @media (max-width:1099.98px){.steps-compact{display:block}}
 .qr-stub{border:1px solid var(--line);border-radius:0;background:var(--surface);overflow:hidden;margin-bottom:1.2rem;display:none}
 body:not([data-view="learn"]) .qr-stub{display:none!important}
+body[data-view="learn"] .sitesearch{display:none}
 .qr-stub h2{font-size:1.15rem;margin:0;padding:.8rem 1rem 0}
 .qr-stub .qr{padding:1rem;background:#fff;display:grid;place-items:center}
 .qr-stub .qr svg{width:100%;max-width:220px;height:auto;display:block}
@@ -201,11 +213,6 @@ details.topic>summary::-webkit-details-marker{display:none}
 details.topic>summary::after{content:"+";font-size:1.5rem;line-height:1;border:2px solid var(--ink);border-radius:2px;width:34px;height:34px;display:grid;place-items:center;flex:none}
 details.topic[open]>summary::after{content:"−"}
 details.topic .body{padding:0 1.1rem 1.1rem;border-top:1px solid var(--line);padding-top:1rem}
-.cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--navy);color:var(--on-navy);border:0;border-top:3px solid var(--gold);border-radius:0;padding:1.2rem;margin-top:1.4rem}
-.cta h2{margin:0 0 .2rem;color:inherit}
-.cta p{margin:0;color:inherit}
-.cta .btn{border-color:var(--on-navy);background:var(--on-navy);color:var(--navy)}
-.cta :focus-visible{outline-color:var(--gold)}
 dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.2rem;margin:0}
 dl.gloss dt{font-weight:700}
 dl.gloss dd{margin:0}
@@ -430,7 +437,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
         <li>Built only for Indiana eviction cases.</li>
         <li>Every answer shows its court source.</li>
         <li>It says when it does not know instead of guessing.</li>
-        <li>With your permission, court staff can see your hearing date and any accommodation or interpreter need before your hearing.</li>
+        <li id="railShare"></li>
       </ul>
     </section>
   </div>
@@ -441,16 +448,12 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
     <input id="q" type="search" enterkeyhint="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
   </div>
   <div id="topics"></div>
-  <div class="cta">
-    <div><h2>Want help with your own case?</h2><p>Answer a few questions and get a plan.</p></div>
-    <a class="btn" href="#my-case" >Make my plan</a>
-  </div>
 </section>
 
 <!-- MY CASE -->
 <section class="view" id="v-my-case" aria-labelledby="h-case" hidden>
   <div class="intro">
-    <h1 id="h-case">My case</h1>
+    <h1 id="h-case">My plan</h1>
     <p class="what"><strong>What you can do here:</strong> Answer four short questions. Skip any you don’t know. Your plan appears at the end.</p>
     <p class="lede">A few questions, one at a time. You can skip anything you don’t know.</p>
   </div>
@@ -460,7 +463,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
 <!-- ASK -->
 <section class="view" id="v-ask" aria-labelledby="h-ask" hidden>
   <div class="intro">
-    <h1 id="h-ask">Ask the assistant</h1>
+    <h1 id="h-ask">Ask a question</h1>
     <p class="what"><strong>What you can do here:</strong> Tap a suggested question or type your own. Every answer shows its sources.</p>
     <p class="lede" id="askLede">Ask in your own words. Answers come only from court sources, and each one shows which.</p>
   </div>
@@ -493,7 +496,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
     <p class="what"><strong>What you can do here:</strong> Pick a case to see what to prepare. Only tenants who choose to share appear here.</p>
     <p class="lede">A pre-sorted queue built from what litigants choose to share through the assistant.</p>
   </div>
-  <div class="notice" role="note"><p><strong>Demo data.</strong> Court staff would see only a tenant’s hearing date, accommodation or interpreter need, and other reported barriers, and only if the tenant chooses to share. We still need to confirm with court staff whether this list would help them.</p></div>
+  <div class="notice" role="note"><p><strong>Demo data.</strong> Court staff would see only <span id="courtShare"></span>, and only if the tenant chooses to share. Free-text boxes are never shared. We still need to confirm with court staff whether this list would help them.</p></div>
   <div class="stats" id="stats"></div>
   <h2>Hearing queue</h2>
   <div class="qtools">
@@ -556,7 +559,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
         <li><a href="#tour" id="fTour">How to use this site</a></li>
         <li><a href="#privacy" id="fSave">What we save</a></li>
         <li><a href="#sources">Sources</a></li></ul>
-        <p class="muted">Last updated: December 4, 2026</p></section>
+        <p class="muted">Last updated: December 15, 2026</p></section>
     </div>
     <div class="srcs">
       <strong>Sources</strong>
@@ -595,6 +598,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
+<script src="rules.js"></script>
 <script>
 (function(){
 'use strict';
@@ -611,6 +615,18 @@ var daysUntil=function(s){return Math.round((parseDate(s)-TODAY)/86400000)};
 var addDays=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
 function toast(t,ms){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||2600)}
 
+/* ---------- county details (one place; see "Adding another county" in the README) ---------- */
+var COURT={
+  name:'Allen Superior Court', county:'Allen County, Indiana',
+  clerkForLetters:'Allen County Clerk of the Courts, 715 S. Calhoun St., Room 201, Fort Wayne, IN 46802',
+  filingPlace:'Courthouse Annex, 1 West Superior St., Fort Wayne',
+  hearingPlaceName:'', hearingAddress:'',            /* empty until the court confirms */
+  coordinatorPhone:'(260) 449-7662', showCoordinatorPhone:false, showRemoteLetter:false, /* both off until the court approves */
+  legalLine:'Allen County Bar Association Legal Line: free, Tuesdays 5 to 7 p.m., (260) 423-2358. Check the court FAQ for current hours.',
+  transitName:'Citilink', transitPlannerUrl:'https://fwcitilink.com/trip-planner/',
+  faqUrl:'https://allensuperiorcourt.us/faq', languageAccessUrl:'https://allensuperiorcourt.us/language-access'
+};
+
 /* ---------- sample approved sources ---------- */
 var SOURCES={
   S1:{t:'Allen Superior Court, New Eviction Protocol memo (October 10, 2022)',u:'https://allencountyclerk.in.gov/wp-content/uploads/2022/10/New-Eviction-Protocol-Memo-10.10.22.pdf'},
@@ -619,9 +635,23 @@ var SOURCES={
   S4:{t:'Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear'},
   S5:{t:'Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study',u:'https://law.nd.edu/assets/559046/coding_evictions_st_joseph_county_court_watch_eviction_study.pdf'},
   S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'},
-  S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://allensuperiorcourt.us/faq'}
+  S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://allensuperiorcourt.us/faq'},
+  S9:{t:'Indiana Judicial Branch, Self-Service Legal Center, Preparing for Court',u:'https://www.in.gov/courts/selfservice/unrepresented/checklist/'},
+  S10:{t:'Indiana Legal Help, Eviction Frequently Asked Questions',u:'https://indianalegalhelp.org/eviction-frequently-asked-questions/'},
+  S11:{t:'Indiana Legal Services, Eviction Court Guide (2.2026)',u:'https://www.indianalegalservices.org/wp-content/uploads/2026/02/2026-ILS-Eviction-Court-Info-Sheet-v1.pdf'},
+  S12:{t:'Allen Superior Court, Language Access',u:'https://allensuperiorcourt.us/language-access'},
+  S13:{t:'Indiana Judicial Branch, court interpreter information in Burmese',u:'https://www.in.gov/courts/services/burmese'},
+  S8:{t:'Indiana Office of Court Technology, Remote Hearings via Zoom: FAQs for the Public (June 23, 2020)',u:'https://www.in.gov/courts/files/remote-hearings-faqs.pdf'}
 };
-var REMOTE_TEXT='Some Indiana courts let you ask the judge to allow you to appear by Zoom or phone. It is the judge’s decision, and in some cases it is not possible. Allen Superior Court says remote appearance is at the judge’s discretion. Ask the court how to make the request and do it early, because some courts need it days before. Until a judge says yes, plan to go in person. If you do not appear, the court can enter a default judgment.';
+var MEMO_NOTE='A 2022 Allen Superior Court memo says first hearings in eviction cases are held in person. Check your papers.';
+var LETTER_NOTE='Your letter goes into the case file, and both sides can see it. Don’t include private details.';
+var NO_TALK_NOTE='Judges can’t talk to you by phone or in person about your case. Write instead.';
+var REMOTE_PARTS=[
+  'Some Indiana courts let you ask the judge to let you appear by Zoom or phone. In Allen County it is the judge’s decision, and in some cases it is not possible. '+MEMO_NOTE,
+  'To ask, write to the judge or magistrate on your case, by mail, through the '+COURT.clerkForLetters.replace(', IN 46802','')+', and include your case number. If you have a lawyer, they can ask for you. '+LETTER_NOTE+' '+NO_TALK_NOTE,
+  'Do it as early as you can. Until a judge says yes, plan to go in person. If you do not appear, the court can enter a default judgment.'
+];
+var REMOTE_TEXT=REMOTE_PARTS.join(' ');
 var REMOTE_TIP=' You can ask the court if you may appear by Zoom or phone. It is the judge’s decision, so ask early and plan to go in person until you hear yes.';
 var LAWYER='<p class="hint lawyer">Eviction can have serious legal consequences. If you can, talk to a lawyer. Free help: <a href="https://www.indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help<span class="sr"> (opens in a new tab)</span></a> and <a href="https://www.indianalegalservices.org" target="_blank" rel="noopener noreferrer">Indiana Legal Services<span class="sr"> (opens in a new tab)</span></a>.</p>';
 function chips(list){return (list||[]).map(function(k){var s=SOURCES[k],lbl='Source '+k+': '+s.t;return s.u?'<a class="src" href="'+s.u+'" target="_blank" rel="noopener noreferrer" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+' (opens in a new tab)">'+k+'</a>':'<button type="button" class="src" data-src="'+k+'" title="'+esc(s.t)+'" aria-label="'+esc(lbl)+'">'+k+'</button>'}).join('')}
@@ -630,10 +660,7 @@ $('#srcList').innerHTML=Object.keys(SOURCES).map(function(k){var s=SOURCES[k];re
 document.addEventListener('click',function(e){var b=e.target.closest('button.src');if(!b)return;var k=b.getAttribute('data-src');toast(k+': '+SOURCES[k].t,6000)});
 
 /* ---------- state ---------- */
-var state={other:'',otherOn:false,demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],docs:{},share:false,step:1,reviewed:{},editing:false};
-/* Documents a tenant with only a 10-day notice does not need yet (reviewer feedback, Dec 2026) */
-function notYetLabel(d){if(state.situation!=='notice')return '';if(d.id==='papers')return 'Only if a case is filed';if(d.id==='income')return 'Helpful, not required yet';return ''}
-function stillNeeded(d){return !state.docs[d.id]&&!notYetLabel(d)}
+var state={other:'',otherOn:false,demo:false,signedIn:true,name:'',phone:'',situation:'',hearing:'',unknownDate:false,barriers:[],remote:false,language:'',languageOther:'',docs:{},share:false,step:1,reviewed:{},editing:false};
 var DOCS=[
   {id:'lease',label:'My lease',what:'Your signed rental agreement. If you can’t find it, ask your landlord for a copy in writing.'},
   {id:'ledger',label:'Rent payment records or ledger',what:'Receipts, bank or app records, or your landlord’s rent record showing what you paid and when.'},
@@ -652,6 +679,17 @@ var STEPS=[
 ];
 var stepsHTML=STEPS.map(function(x){return '<li><a href="'+x[0]+'"><strong>'+x[1]+'</strong><span>'+x[2]+'</span></a></li>'}).join('');
 $('#stepsRail').innerHTML=stepsHTML;$('#stepsCompact').innerHTML=stepsHTML;
+/* Everything court staff may see, in one list. The step 4 consent text, the plan "Sharing" notice, the staff
+   view notice, the tour and "What we save" are all built from it, and the staff packet may only show these
+   fields (see sec() in renderCourt, and tests/consent.test.js). Free-text boxes are never shared or saved. */
+var SHARE_FIELDS=[
+  {id:'date',you:'your hearing date',staff:'the hearing date'},
+  {id:'need',you:'any accommodation or interpreter need (including the language)',staff:'any accommodation or interpreter need (including the language)'},
+  {id:'remote',you:'whether you plan to ask to appear by Zoom or phone',staff:'whether the tenant plans to ask to appear by Zoom or phone'},
+  {id:'other',you:'other things that might get in your way (like work or a ride)',staff:'other things that might get in the way (like work or a ride)'}
+];
+var NEVER_SHARED='What you type in the “Something else” box or the other-language box is never shared or saved.';
+function shareList(who){var a=SHARE_FIELDS.map(function(f){return f[who]});return a.length>1?a.slice(0,-1).join(', ')+', and '+a[a.length-1]:a[0]}
 var BARRIERS=[
   {id:'work',label:'I can’t get time off work'},
   {id:'ride',label:'I don’t have a ride'},
@@ -661,36 +699,49 @@ var BARRIERS=[
   {id:'phone',label:'I don’t have reliable phone or internet'},
   {id:'confused',label:'The papers confuse me'}
 ];
+var INTERP_PARTS=[
+  'You can ask the court for an interpreter. Tell court staff as early as you can which language you need.',
+  'Allen Superior Court’s FAQ says an interpreter will be provided at no cost if you tell court staff you need one. Its language access page lists specific case types, so ask early and ask whether your hearing is covered. Court interpreters can’t give legal advice.',
+  'If you need an American Sign Language interpreter, tell the court as soon as possible.',
+  'Court interpreters repeat what is said in court in your language.',
+  'In My plan, choose “I need help in another language” to add it to your plan.'
+];
+var LANGS={es:'Spanish',my:'Burmese'};
+function langName(){return state.language==='other'?(state.languageOther||''):(LANGS[state.language]||'')}
+function langTip(){
+  var n=langName(),who=state.language==='other'?(n?'an interpreter for '+n:'an interpreter'):(n?'a '+n+' interpreter':'an interpreter');
+  return 'Ask court staff as early as you can for '+who+', and ask whether your hearing is covered. Court interpreters can’t give legal advice.';
+}
 var TIPS={
-  work:'Hearings are in person. Ask the court clerk how to ask for a different date, and do it as early as you can. The assistant can draft a short note for your employer.',
+  work:'Plan to go in person. Ask the court clerk how to ask for a different date, and do it as early as you can. The assistant can draft a short note for your employer.',
   ride:'Plan your trip to the courthouse ahead of time, and check the location printed on your papers. If you can’t get there, tell the clerk before the hearing.',
   care:'Plan care for the hearing day. Ask the court ahead of time what is allowed in the courtroom.',
   access:'Courts are generally required to provide reasonable accommodations. Tell the clerk early what you need.',
-  lang:'Ask the clerk early about an interpreter.',
+  lang:'',
   phone:'A public library computer works. You can also call the clerk for your hearing date. Write the date on paper.',
-  confused:'Ask the assistant to explain each paper, or bring them to legal aid.'
+  confused:'Use Ask a question to have each paper explained, or bring them to legal aid.'
 };
 ['work','ride','care','access','phone'].forEach(function(k){TIPS[k]+=REMOTE_TIP});
 var SITUATIONS={
   notice:'I only have a 10-day notice from my landlord (no court papers yet)',
   papers:'I have court papers: a notice of claim or summons (even if I also have a 10-day notice)',
   judgment:'The court already made a decision in my case',
-  unsure:'I’m not sure what I got'
+  unsure:'I’m not sure what I received'
 };
 
 /* ---------- learn content ---------- */
 var TOPICS=[
- {id:'notice',q:'I received a 10-day notice taped to my door',tags:'notice 10 day taped door landlord rent pay',src:['S3'],a:[
+ {id:'notice',q:'I received a 10-day notice from my landlord',tags:'notice 10 day taped door landlord rent pay got received',src:['S3'],a:[
   'A 10-day notice is a message from your landlord. It is not a court paper, and it does not mean a judge has decided anything.',
   'A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent.',
   'If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10. Talk to free legal help about your options.',
   'If the 10 days pass, your landlord may file a case with the court. That is when court papers come.']},
- {id:'papers',q:'I received court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date',src:['S2'],a:[
+ {id:'papers',q:'I received court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date got received',src:['S2'],a:[
   'If your landlord files a case, the court issues a notice of claim and a summons. In Allen County, the papers can be posted on your door and mailed to your home.',
   'Find the hearing date on the papers first. It is the most important thing on them.',
   'Keep every paper. You will want them at the hearing.']},
- {id:'hearing',q:'What happens at my first hearing?',tags:'hearing first initial court what happens settlement conference possession facilitator',src:['S1','S3'],a:[
-  'Every eviction case gets an initial hearing, held in person. A Small Claims Eviction Diversion Facilitator runs it.',
+ {id:'hearing',directions:true,q:'What happens at my first hearing?',tags:'hearing first initial court what happens settlement conference possession facilitator',src:['S1','S3'],a:[
+  'Every eviction case gets an initial hearing. A Small Claims Eviction Diversion Facilitator runs it. '+MEMO_NOTE,
   'At that hearing, the possible results include dismissal, a default judgment, or entering the Eviction Diversion Program.',
   'Whether you can stay in the home (possession) is decided first. Money owed is decided at a later hearing. Allen County sets every eviction for a settlement conference.']},
  {id:'diversion',q:'What is the Eviction Diversion Program?',tags:'diversion program facilitator agree status hearing landlord decline',src:['S1','S2'],a:[
@@ -701,10 +752,11 @@ var TOPICS=[
   'If a tenant does not appear, the court can enter a default judgment. That means the judge can decide the case without hearing from you.',
   'Court dockets show a paper notice mailed to the tenant after a default judgment.',
   'If you truly can’t attend, tell the clerk before the hearing. Use the assistant to find out what to ask.']},
- {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S4'],a:[REMOTE_TEXT]},
- {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help',src:[],a:[
+ {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S1','S4'],a:REMOTE_PARTS},
+ {id:'interpreter',q:'Can I get an interpreter?',tags:'interpreter translation translate spanish burmese language sign language asl english',src:['S12','S13','S7'],a:INTERP_PARTS},
+ {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help legal line bar association',src:['S7'],a:[
   'Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview for common legal problems. Legal aid groups may be able to help for free.',
-  'The court clerk can tell you what self-help options exist locally. [Court phone number and address: to be added by the court.]']},
+  'The court clerk can tell you what self-help options exist locally. [Court phone number and address: to be added by the court.]',COURT.legalLine]},
  {id:'words',q:'Words you may see',tags:'glossary words definitions plaintiff defendant docket',src:['S1'],gloss:true,a:[]}
 ];
 var GLOSS=[
@@ -712,7 +764,7 @@ var GLOSS=[
  ['Tenant','You. In court, also called the defendant.'],
  ['Notice of claim','The paper that starts the court case.'],
  ['Summons','The court’s notice telling you to appear.'],
- ['Initial hearing','The first in-person hearing in an eviction case.'],
+ ['Initial hearing','The first hearing in an eviction case.'],
  ['Possession','Who gets to live in the home.'],
  ['Default judgment','A decision made without hearing from you because you did not appear.'],
  ['Diversion','A program that aims to settle the case without an eviction.'],
@@ -724,17 +776,36 @@ function renderTopics(filter){
   var list=TOPICS.filter(function(t){return !f||(t.q+' '+t.tags+' '+t.a.join(' ')).toLowerCase().indexOf(f)>-1});
   $('#topics').innerHTML=list.length?list.map(function(t){
     var body=t.gloss?'<dl class="gloss">'+GLOSS.map(function(g){return '<dt>'+g[0]+'</dt><dd>'+g[1]+'</dd>'}).join('')+'</dl>':t.a.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+    if(t.directions)body+=directionsHTML();
     body+=LAWYER;
     return '<details class="topic" id="t-'+t.id+'"'+(f&&list.length===1?' open':'')+'><summary>'+esc(t.q)+'</summary><div class="body" data-speak>'+body+
       '<div class="acts"><button class="btn small quiet listen" type="button">Listen</button> '+(t.src.length?'Sources:'+chips(t.src):'')+'</div></div></details>';
-  }).join(''):'<div class="panel"><p><strong>No match.</strong> Try a different word, or ask the assistant.</p><a class="btn" href="#ask" style="text-decoration:none;display:inline-flex;align-items:center">Ask a question</a></div>';
+  }).join(''):'<div class="panel"><p><strong>No match.</strong> Try a different word, or ask a question.</p><a class="btn" href="#ask" style="text-decoration:none;display:inline-flex;align-items:center">Ask a question</a></div>';
 }
 $('#q').addEventListener('input',function(e){renderTopics(e.target.value)});
 
 /* ---------- case wizard ---------- */
 function docCount(){return DOCS.filter(function(d){return state.docs[d.id]}).length}
+/* one place that decides how each document is described: have, ifCase, ifApplies or gather */
+var IF_APPLIES=['income','receipts','msgs'];
+function docStatus(d){
+  if(state.docs[d.id])return 'have';
+  if(d.id==='papers'&&state.situation==='notice')return 'ifCase';
+  if(IF_APPLIES.indexOf(d.id)>-1)return 'ifApplies';
+  return 'gather';
+}
+function docsWith(st){return DOCS.filter(function(d){return docStatus(d)===st})}
+function docNames(list){return list.map(function(d){return d.label}).join('; ')}
+var DOC_TAGS={have:['ok','I have it'],ifCase:['','Only if a case is filed'],ifApplies:['','If it applies'],gather:['warn','Gather if you can']};
 function opt(type,name,val,checked,label){
   return '<label class="opt"><input type="'+type+'" name="'+name+'" value="'+val+'"'+(checked?' checked':'')+'><span>'+label+'</span></label>';
+}
+function langBoxHTML(){
+  return '<fieldset id="langBox"'+(state.barriers.indexOf('lang')>-1?'':' hidden')+'><legend>Which language?</legend>'+
+    opt('radio','lng','es',state.language==='es','Spanish (Español)')+
+    opt('radio','lng','my',state.language==='my','Burmese (<span lang="my">မြန်မာ</span>)')+
+    opt('radio','lng','other',state.language==='other','Another language')+
+    '<div id="langOtherBox"'+(state.language==='other'?'':' hidden')+'><label class="field" for="langOtherTxt">Which language?</label><p class="hint" id="langOtherHint">This stays on this page only.</p><input id="langOtherTxt" type="text" maxlength="40" autocomplete="off" aria-describedby="langOtherHint" value="'+esc(state.languageOther)+'"></div></fieldset>';
 }
 function renderCase(){
   var el=$('#caseBody');
@@ -742,13 +813,13 @@ function renderCase(){
   if(s<=total&&!state.editing){bar='<div class="progress" aria-hidden="true">'+[1,2,3,4].map(function(n){return '<i class="'+(n<=s?'on':'')+'"></i>'}).join('')+'</div>'}
   var h='<div class="panel" style="max-width:52rem">';
   if(s===1){
-    h+=bar+'<p class="hint">Step 1 of 4</p><form id="stepForm"><fieldset><legend>What did you get?</legend>'+
+    h+=bar+'<p class="hint">Step 1 of 4</p><form id="stepForm"><fieldset><legend>What did you receive?</legend>'+
       Object.keys(SITUATIONS).map(function(k){return opt('radio','sit',k,state.situation===k,SITUATIONS[k])}).join('')+'</fieldset>'+
       '<div class="row"><button class="btn primary" type="submit">Next</button></div></form>';
   }else if(s===2){
     h+=bar+'<p class="hint">Step 2 of 4</p><form id="stepForm"><fieldset><legend>When is your hearing?</legend>';
     if(state.situation==='notice'){
-      h+='<p>You don’t have a court date yet. A hearing date appears only if your landlord files a case. If court papers come, add the date here.</p><p><button class="btn" type="button" id="alsoPapers">I also have court papers</button></p>';
+      h+='<p>With only a 10-day notice, there’s no court date yet. A hearing date comes only if your landlord files a case. If any paper you have says Summons or Notice of Claim, you have court papers: tap “I also have court papers.”</p><p><button class="btn" type="button" id="alsoPapers">I also have court papers</button></p>';
     }else{
       h+='<p class="hint">The date is printed on your court papers. If you have the papers, look for a date and time.</p>'+
         '<label class="field" for="hd">Hearing date</label><input id="hd" type="date" value="'+esc(state.hearing)+'">'+
@@ -759,11 +830,13 @@ function renderCase(){
     h+=bar+'<p class="hint">Step 3 of 4</p><form id="stepForm"><fieldset><legend>What might get in the way of going to court?</legend><p class="hint">Pick any that apply, or none. This only helps us give you useful tips.</p>'+
       BARRIERS.map(function(b){return opt('checkbox','bar',b.id,state.barriers.indexOf(b.id)>-1,esc(b.label))}).join('')+opt('checkbox','other','1',state.otherOn,'Something else')+
       '<div id="otherBox"'+(state.otherOn?'':' hidden')+'><label class="field" for="otherTxt">Tell us in a few words</label><p class="hint" id="otherHint">This stays on this page only. Don’t include names or case numbers.</p><input id="otherTxt" type="text" maxlength="120" autocomplete="off" aria-describedby="otherHint" value="'+esc(state.other)+'"></div></fieldset>'+
+      langBoxHTML()+
+      '<fieldset><legend>Do you want to ask the judge to let you appear by Zoom or phone?</legend><label class="opt"><input type="checkbox" id="rmt" aria-describedby="rmtHint"'+(state.remote?' checked':'')+'><span>Yes, I want to ask</span></label><p class="hint" id="rmtHint">It’s the judge’s decision. Until a judge says yes, plan to go in person.</p></fieldset>'+
       '<div class="row"><button class="btn" type="button" data-back>Back</button><button class="btn primary" type="submit">Next</button></div></form>';
   }else if(s===4){
     h+=bar+'<p class="hint">Step 4 of 4</p><form id="stepForm"><fieldset><legend>Which of these do you already have?</legend><p class="hint">Check what you have. Gathering these early can make the hearing less stressful.</p>'+
       DOCS.map(function(d){return opt('checkbox','doc',d.id,!!state.docs[d.id],esc(d.label))}).join('')+'</fieldset>'+
-      '<fieldset><legend>Share with court staff? (optional)</legend><label class="opt"><input type="checkbox" id="shr"'+(state.share?' checked':'')+'><span>Let court staff see my hearing date, any accommodation or interpreter need, and other things that might get in my way (like work or a ride), so they can prepare. I can turn this off anytime.</span></label><p class="hint">Court staff do not review your documents. Legal aid can help you check them: <a href="https://www.indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help<span class="sr"> (opens in a new tab)</span></a>.</p></fieldset>'+
+      '<fieldset><legend>Share with court staff? (optional)</legend><label class="opt"><input type="checkbox" id="shr"'+(state.share?' checked':'')+'><span>Let court staff see '+shareList('you')+', so they can prepare. I can turn this off anytime.</span></label><p class="hint">'+NEVER_SHARED+' Court staff do not review your documents. Legal aid can help you check them: <a href="https://www.indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help<span class="sr"> (opens in a new tab)</span></a>.</p></fieldset>'+
       '<div class="row"><button class="btn" type="button" data-back>Back</button><button class="btn primary" type="submit">See my plan</button></div></form>';
   }else{
     h+=planHTML();
@@ -778,13 +851,18 @@ function renderCase(){
   var ld=$('#loadDemo');if(ld)ld.addEventListener('click',loadDemo);
   var ap=$('#alsoPapers');if(ap)ap.addEventListener('click',function(){state.situation='papers';renderCase();var hd=$('#hd');if(hd)hd.focus()});
   var oc=$('input[name=other]',el);if(oc)oc.addEventListener('change',function(){$('#otherBox').hidden=!oc.checked;if(oc.checked)$('#otherTxt').focus()});
+  var lc=$('input[name=bar][value=lang]',el);if(lc)lc.addEventListener('change',function(){$('#langBox').hidden=!lc.checked});
+  $$('input[name=lng]',el).forEach(function(r){r.addEventListener('change',function(){$('#langOtherBox').hidden=!(r.value==='other'&&r.checked);if(r.value==='other'&&r.checked)$('#langOtherTxt').focus()})});
   var f=$('#stepForm');
   if(f){
     f.addEventListener('submit',function(e){
       e.preventDefault();
       if(s===1){var r=f.querySelector('input[name=sit]:checked');if(!r){toast('Pick one to continue');return}state.situation=r.value}
       if(s===2&&state.situation!=='notice'){state.hearing=$('#hd').value;state.unknownDate=$('#unk').checked}
-      if(s===3){state.barriers=$$('input[name=bar]:checked',f).map(function(i){return i.value});state.otherOn=f.querySelector('input[name=other]').checked;state.other=state.otherOn?$('#otherTxt').value.trim().slice(0,120):''}
+      if(s===3){state.barriers=$$('input[name=bar]:checked',f).map(function(i){return i.value});state.otherOn=f.querySelector('input[name=other]').checked;state.other=state.otherOn?$('#otherTxt').value.trim().slice(0,120):'';state.remote=$('#rmt').checked;
+        var lr=f.querySelector('input[name=lng]:checked');
+        state.language=state.barriers.indexOf('lang')>-1&&lr?lr.value:'';
+        state.languageOther=state.language==='other'?$('#langOtherTxt').value.trim().slice(0,40):''}
       if(s===4){state.docs={};$$('input[name=doc]:checked',f).forEach(function(i){state.docs[i.value]=true});state.share=$('#shr').checked}
       state.demo=false;schedSave();
       if(state.editing){state.editing=false;state.step=5;renderCase();window.scrollTo(0,0);toast('Saved. Your plan is updated');return}
@@ -797,6 +875,8 @@ function renderCase(){
     var a=b.getAttribute('data-act');
     if(a==='ask'){location.hash='#ask'}
     if(a==='ics'){downloadIcs()}
+    if(a==='remote'){state.remote=true;schedSave();renderCase();toast('Added to your plan')}
+    if(a==='printletter'){document.body.classList.add('print-letter');window.print();setTimeout(function(){document.body.classList.remove('print-letter')},500)}
     if(a==='share'){state.share=!state.share;schedSave();renderCase();toast(state.share?'Sharing is on':'Sharing is off')}
   })});
   if(ACCOUNTS)bindAcct();
@@ -809,7 +889,7 @@ function loadDemo(){
   clearTimeout(acct.timer);state.demo=true;
   state.signedIn=true;state.name='Jordan';state.phone='(260) 555-0123';
   state.situation='papers';state.hearing=isoIn(6);state.unknownDate=false;
-  state.barriers=['work','ride','confused'];state.other='';state.otherOn=false;
+  state.barriers=['work','ride','confused'];state.remote=true;state.other='';state.otherOn=false;
   state.docs={notice:true,papers:true,lease:true,id:true};
   state.share=true;state.step=5;state.editing=false;log=[];lastId=null;selected=null;
   renderCase();
@@ -832,6 +912,7 @@ function isCourtHoliday(d){
 function courtDay(d){while(d.getDay()===0||d.getDay()===6||isCourtHoliday(d))d=addDays(d,1);return d}
 function pad2(n){return String(n).padStart(2,'0')}
 function ymd(d){return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())}
+function icsText(t){return t.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&')} /* commas and semicolons are escaped in calendar text */
 function downloadIcs(){
   if(!state.hearing)return;
   var d=parseDate(state.hearing),e=addDays(d,1),now=new Date();
@@ -841,7 +922,7 @@ function downloadIcs(){
     'UID:'+stamp+'-'+Math.random().toString(36).slice(2,10)+'@court-nav.netlify.app','DTSTAMP:'+stamp,
     'DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(e),
     'SUMMARY:Court hearing: check time and place on your papers',
-    'DESCRIPTION:Your hearing is in person. Check the time and place printed on your court papers. Free help: indianalegalhelp.org']
+    'DESCRIPTION:'+icsText('Plan to go in person unless the judge has said you can appear by Zoom or phone. Check the time and place printed on your court papers. Free help: indianalegalhelp.org')]
     .concat(alarm('-P6DT15H','Court hearing in 7 days'),alarm('-PT15H','Court hearing tomorrow'),alarm('PT8H','Court hearing today'),['END:VEVENT','END:VCALENDAR']);
   var blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='court-hearing.ics';
@@ -849,7 +930,67 @@ function downloadIcs(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
   toast('Calendar file downloaded');
 }
+/* Get directions to court (Google Maps). The address is typed into this box only: it is never put in state,
+   never saved, never sent to our functions, and never logged. It goes only into the link the person opens. */
+var MAPS='https://www.google.com/maps/dir/?api=1&destination=';
+var DIR_UID=0;
+function directionsHTML(){
+  var n=++DIR_UID,id='dir'+n;
+  var ext=' target="_blank" rel="noopener noreferrer"';
+  var sr='<span class="sr"> (opens in a new tab)</span>';
+  var preset=COURT.hearingAddress?'<p><a class="btn small" href="'+MAPS+encodeURIComponent(COURT.hearingAddress)+'"'+ext+'>Directions to '+esc(COURT.hearingPlaceName||'the courthouse')+sr+'</a><br><span class="hint">Check that this matches the address on your papers.</span></p>':'';
+  return '<div class="notice info directions" role="group" aria-labelledby="'+id+'-h" data-speak><div>'+
+    '<h3 id="'+id+'-h" style="margin-top:0">Get directions to court</h3>'+preset+
+    '<label class="field" for="'+id+'-a">Address from your court papers</label>'+
+    '<p class="hint" id="'+id+'-hint">The place of your hearing is printed on your court papers. We don’t save this address. It opens in Google Maps.</p>'+
+    '<input class="dir-addr" id="'+id+'-a" type="text" maxlength="150" autocomplete="off" placeholder="Street address, city" aria-describedby="'+id+'-hint '+id+'-msg">'+
+    '<p class="row" style="margin-top:.6rem"><a class="btn" data-dir="transit" href="'+MAPS+'&travelmode=transit"'+ext+'>Bus directions'+sr+'</a>'+
+    '<a class="btn" data-dir="driving" href="'+MAPS+'&travelmode=driving"'+ext+'>Driving directions'+sr+'</a></p>'+
+    '<p class="hint" id="'+id+'-msg" role="status"></p>'+
+    '<p><a href="'+esc(COURT.transitPlannerUrl)+'"'+ext+'>Fort Wayne bus trip planner ('+esc(COURT.transitName)+')'+sr+'</a></p>'+
+    '</div></div>';
+}
+function dirLink(a,box){var v=$('.dir-addr',box).value.trim();a.href=MAPS+encodeURIComponent(v)+'&travelmode='+a.getAttribute('data-dir')}
+document.addEventListener('input',function(e){
+  var i=e.target;if(!i.matches||!i.matches('.dir-addr'))return;
+  var box=i.closest('.directions');$$('a[data-dir]',box).forEach(function(a){dirLink(a,box)});
+  var m=$('[role=status]',box);if(m)m.textContent='';
+});
+document.addEventListener('click',function(e){ /* one handler, because chat messages re-render */
+  var a=e.target.closest&&e.target.closest('a[data-dir]');if(!a)return;
+  var box=a.closest('.directions'),i=$('.dir-addr',box);
+  if(!i.value.trim()){e.preventDefault();$('[role=status]',box).textContent='Type the address from your court papers first.';i.focus();return}
+  dirLink(a,box);
+});
 function otherText(){return state.otherOn?state.other:''}
+var REMOTE_BARRIERS=['work','ride','care','access','phone'];
+function remoteCardHTML(){
+  var li=function(t,src){return '<li>'+t+(src?chips(src):'')+'</li>'};
+  var h='<div class="notice info" role="group" aria-labelledby="h-remote" data-speak><div><h3 id="h-remote" style="margin-top:0">Asking to appear by Zoom or phone</h3><ul class="clean">'+
+    li('It’s the judge’s decision. In some cases it isn’t possible.',['S7'])+
+    li(esc(MEMO_NOTE),['S1'])+
+    li('How to ask: by mail, write to the judge or magistrate on your case. Send it to the '+esc(COURT.clerkForLetters)+'. Include your case number.',['S7'])+
+    li('Also include your name, your hearing date and time, and a short reason you can’t come in person.')+
+    li(esc(LETTER_NOTE),['S7'])+
+    li(esc(NO_TALK_NOTE),['S7'])+
+    li('If you have a lawyer, they can ask for you.',['S7'])+
+    li('Ask as early as you can.')+
+    li('Until a judge says yes, plan to go in person. If you don’t appear, the court can enter a default judgment.',['S4'])+
+    li('If the judge says yes: the court will give you the Zoom or phone details. You can also check your case on mycase.in.gov or contact the court. Don’t record the hearing. Recording court hearings is not allowed.',['S8'])+
+    li('Test Zoom before your hearing, and keep your papers with you.')+
+    (COURT.showCoordinatorPhone?li('Questions about the eviction process? Eviction Diversion Initiative Coordinator: '+esc(COURT.coordinatorPhone)+'.',['S7']):'')+
+    '</ul>'+(COURT.showRemoteLetter?remoteLetterHTML():'')+'<p><button class="btn small quiet listen" type="button">Listen</button></p></div></div>';
+  return h;
+}
+/* a blank letter to fill in by hand; nothing is typed into the page or saved */
+function remoteLetterHTML(){
+  var line=function(label,len){return '<p>'+label+' '+new Array(len+1).join('_')+'</p>'};
+  return '<div id="remoteLetter"><h4>Letter to the judge</h4><p>'+esc(LETTER_NOTE)+' '+esc(NO_TALK_NOTE)+' Mail it to: '+esc(COURT.clerkForLetters)+'.</p>'+
+    '<div class="letter"><p>To the Judge or Magistrate, '+esc(COURT.name)+'</p>'+line('Case number:',20)+line('Your name:',20)+line('Hearing date and time:',20)+
+    '<p>I am the tenant in this case. I am asking to appear at my hearing by Zoom or phone because:</p><p>'+new Array(49).join('_')+'</p>'+
+    line('I can be reached at:',20)+'<p>Signature: '+new Array(21).join('_')+'&nbsp;&nbsp; Date: '+new Array(11).join('_')+'</p></div>'+
+    '<p class="noprint"><button class="btn small" type="button" data-act="printletter">Print this letter</button></p></div>';
+}
 function planHTML(){
   var h='<h2>Your plan'+(state.name?', '+esc(state.name):'')+'</h2>';
   var sit=SITUATIONS[state.situation]||'You haven’t told us yet';
@@ -858,29 +999,33 @@ function planHTML(){
     var n=daysUntil(state.hearing),d=parseDate(state.hearing);
     var when=n>0?n+' day'+(n===1?'':'s')+' away':n===0?'today':'passed';
     var tone=n<0?'':n>14?'blue':n>=4?'gold':'red',word=n<0?'':n>14?'Mark your calendar':n>=4?'Coming up':n>=1?'Very soon':'Today';
-    h+='<div class="stub"><div class="l"><h3>Your hearing</h3><p>'+fmt(d)+'. '+(n<0?'This date has passed. Contact the clerk right away to ask about the status of your case.':'It is held in person. Check the time and location on your papers.')+'</p></div>'+
+    h+='<div class="stub"><div class="l"><h3>Your hearing</h3><p>'+fmt(d)+'. '+(n<0?'This date has passed. Contact the clerk right away to ask about the status of your case.':'Plan to go in person unless the judge has said you can appear by Zoom or phone. Check the time and place on your papers.')+'</p></div>'+
        '<div class="r '+tone+'"><span class="big">'+(n<0?'Past':n===0?'Today':n)+'</span><span class="sm">'+(n>0?(n===1?'day to go':'days to go'):'')+'</span>'+(word&&n>0?'<span class="word">'+word+'</span>':'')+'</div></div>';
     if(n>=0){
       var rem=[[-7,'One week before'],[-1,'The day before'],[0,'The morning of']].map(function(r){return [addDays(d,r[0]),r[1]]}).filter(function(r){return r[0]>=TODAY});
       h+='<h3>Your reminders</h3><ul class="clean">'+rem.map(function(r){return '<li>'+r[1]+': '+fmt(r[0])+'</li>'}).join('')+'</ul><p><button class="btn small" type="button" data-act="ics">Add to my calendar</button></p><p class="hint">Downloads a calendar file with your hearing date and these reminders. It does not include your name or case details.</p>';
     }
   }else if(state.situation==='notice'){
-    h+='<p>You don’t have a hearing yet. A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent'+chips(['S3'])+'. Free legal help can talk through your options.</p>';
+    h+='<p>You don’t have a hearing yet. A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent'+chips(['S3'])+'. Free legal help can talk through your options.</p><p>If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10'+chips(['S3'])+'.</p>';
   }else{
     h+='<div class="notice bad" role="note"><p><strong>No hearing date saved.</strong> Look on your court papers for a date and time, or call the clerk. Missing a hearing can lead to a default judgment'+chips(['S4'])+'.</p></div>';
   }
+  if(['papers','judgment','unsure'].indexOf(state.situation)>-1||state.barriers.indexOf('ride')>-1)h+=directionsHTML();
   if(state.barriers.length||otherText()){
-    h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(TIPS[b])+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
+    h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(b==='lang'?langTip():TIPS[b])+(b==='lang'?chips(['S12','S13','S7']):'')+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
+    if(!state.remote&&state.barriers.some(function(b){return REMOTE_BARRIERS.indexOf(b)>-1}))h+='<p class="hint">You can ask to appear by Zoom or phone. <button class="btn small" type="button" data-act="remote">Show me how</button></p>';
   }
-  h+='<h3>Your documents ('+docCount()+' of '+DOCS.length+')</h3><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],nc=!y&&notYetLabel(d);return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(nc?'':y?' ok':' warn')+'">'+(y?'I have it':nc?nc:'Still need')+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  if(state.remote)h+=remoteCardHTML();
+  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
-  h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see your hearing date, any accommodation or interpreter need, and other things that might get in your way (like work or a ride). Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
+  h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see '+shareList('you')+'. '+NEVER_SHARED+' Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
   var ans=[
-    ['What you got',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
+    ['What you received',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
     ['Hearing date',state.hearing?fmt(parseDate(state.hearing)):(state.situation==='notice'?'No hearing yet':(state.unknownDate?'I can’t find the date':'Not added')),2],
-    ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
-    ['Documents and sharing',docCount()+' of '+DOCS.length+' documents. Sharing with court staff: '+(state.share?'On':'Off'),4]
+    ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return b==='lang'?'Interpreter'+(state.language?' ('+(langName()||'other')+')':''):BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
+    ['Zoom or phone',state.remote?'Asking':'Not asking',3],
+    ['Documents and sharing',docCount()+' checked off. Sharing with court staff: '+(state.share?'On':'Off'),4]
   ];
   h+='<h3>Your answers</h3><p class="hint">Change any one answer. You won’t have to answer the others again.</p><ul class="answers">'+ans.map(function(a){return '<li><span><span class="q">'+a[0]+'</span><span class="a">'+esc(a[1])+'</span></span><button class="btn small" type="button" data-edit="'+a[2]+'" aria-label="Change: '+esc(a[0])+'">Change</button></li>'}).join('')+'</ul>';
   h+='<div class="row"><button class="btn primary" data-act="ask" type="button">Ask a question</button><button class="btn" data-act="share" type="button">'+(state.share?'Stop sharing':'Share with court staff')+'</button></div>';
@@ -896,10 +1041,12 @@ var SB_SRI='sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688s
 var PENDING_KEY='cn-pending';
 var acct={sb:null,user:null,token:'',reminders:false,err:false,sent:false,sendErr:'',conflict:null,fromLink:false,timer:0};
 
+var LANGS_OK=['es','my','other']; /* only the code is ever saved, never the name typed for "other" */
 /* the only things we ever store about a plan */
 function planRow(){
   return {situation:state.situation||null,hearing_date:state.hearing||null,barriers:state.barriers.slice(),
-    docs:DOCS.filter(function(d){return state.docs[d.id]}).map(function(d){return d.id}),share:!!state.share};
+    docs:DOCS.filter(function(d){return state.docs[d.id]}).map(function(d){return d.id}),share:!!state.share,remote_request:!!state.remote,
+    language:(state.barriers.indexOf('lang')>-1&&LANGS_OK.indexOf(state.language)>-1)?state.language:null};
 }
 /* the demo buttons show only when signed out, or when accounts are not configured */
 function demoHidden(){return !DEMO_MODE||(ACCOUNTS&&!!acct.user)}
@@ -944,6 +1091,8 @@ function applyRow(r){
   state.docs={};
   (Array.isArray(r.docs)?r.docs:[]).forEach(function(d){if(DOCS.some(function(x){return x.id===d}))state.docs[d]=true});
   state.share=r.share===true;
+  state.remote=r.remote_request===true;
+  state.language=(LANGS_OK.indexOf(r.language)>-1&&state.barriers.indexOf('lang')>-1)?r.language:'';state.languageOther='';
   state.demo=false;
   state.step=state.situation?5:1;state.editing=false;
 }
@@ -1007,7 +1156,7 @@ function acctInner(){
       '<div class="row"><button class="btn" type="button" id="acctOut">Sign out</button><button class="btn" type="button" id="acctDel">Delete my account and data</button></div>';
   }
   h+='<p class="hint legal-link"><a href="#privacy" id="privLink">What we save</a></p>'+
-    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you got, your hearing date, what might get in the way, and which documents you have. We never save your chat. Reminder emails never include case details. You can delete everything at any time.</p></div></details>';
+    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you received, your hearing date, what might get in the way, whether you plan to ask to appear by Zoom or phone, which interpreter language you need, and which documents you have. We never save your chat. Reminder emails never include case details. If you turn on sharing, court staff may see '+shareList('staff')+'. '+NEVER_SHARED+' You can delete everything at any time.</p></div></details>';
   return h;
 }
 function renderAcct(){
@@ -1104,7 +1253,7 @@ function onAuth(ev,session){
   loadAfterSignIn();
 }
 function resetAll(){
-  state.name='';state.phone='';state.situation='';state.hearing='';state.unknownDate=false;state.barriers=[];state.other='';state.otherOn=false;state.docs={};
+  state.name='';state.phone='';state.situation='';state.hearing='';state.unknownDate=false;state.barriers=[];state.remote=false;state.language='';state.languageOther='';state.other='';state.otherOn=false;state.docs={};
   state.share=false;state.demo=false;state.step=1;state.editing=false;state.reviewed={};
   log=[];lastId=null;selected=null;clearPending();
   acct.user=null;acct.token='';acct.conflict=null;acct.err=false;acct.reminders=false;acct.sent=false;
@@ -1131,7 +1280,7 @@ function initAccounts(){
 /* ---------- assistant ---------- */
 var log=[];
 var lastId=null; /* the intent of the assistant's previous answer; starts empty on every page load */
-var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:',remote:'About appearing by Zoom or phone:'};
+var LEAD={notice:'About your 10-day notice:',papers:'About your court papers:',hearing:'About your hearing:',miss:'About missing your hearing:',diversion:'About the diversion program:',free_help:'About free legal help:',laws:'About laws and court rules:',remote:'About appearing by Zoom or phone:',interpreter:'About interpreters:'};
 var FOLLOW={
   notice:['What if I miss the hearing?','Where can I get free help?','What documents do I need?'],
   papers:['What happens at my hearing?','What if I miss it?','When is my hearing?'],
@@ -1139,10 +1288,11 @@ var FOLLOW={
   miss:['What happens at my hearing?','I can’t get off work','Where can I get free help?'],
   diversion:['What happens at my hearing?','Where can I get free help?','What documents do I need?'],
   remote:['What if I miss it?','I can’t get off work','Where can I get free help?'],
+  interpreter:['What happens at my hearing?','Can I appear by Zoom or phone?','Where can I get free help?'],
   other:['What does my notice mean?','What happens at my hearing?','What if I miss it?'],
   not_covered:[] /* this answer already shows its own four suggestions */
 };
-var SUGGEST=['What does my notice mean?','What happens at my hearing?','What if I miss it?','Where can I get free help?','I can’t get off work','I don’t have a ride','Help me gather my documents','What’s next for me?','Should I just ignore this?'];
+var SUGGEST=['What does my notice mean?','What happens at my hearing?','What if I miss it?','Where can I get free help?','I can’t get off work','I don’t have a ride','Help me gather my documents','What’s next for me?','Should I just ignore this?','Can I get an interpreter?','Can I appear by Zoom or phone?'];
 function ctx(){
   if(state.hearing){var n=daysUntil(state.hearing);if(n>0)return 'Your hearing is on '+fmt(parseDate(state.hearing))+', '+n+' day'+(n===1?'':'s')+' away.';if(n===0)return 'Your hearing is today.';return 'The hearing date you saved, '+fmt(parseDate(state.hearing))+', has passed. Contact the clerk about the status of your case.'}
   return '';
@@ -1153,10 +1303,8 @@ function personalBarriers(){
 }
 var DOCKEYS=[['lease',/lease/],['ledger',/ledger|payment record/],['notice',/10.?day|notice/],['papers',/summons|court papers|papers|notice of claim/],['income',/pay ?stub|income|schedule/],['id',/\b(id|license)\b/],['msgs',/text|email/],['receipts',/receipt/]];
 /* Every answer shown is written and approved by us. The AI router (netlify/functions/chat.js) only
-   chooses WHICH id fits; routeIntent() below is the same choice made by rules, used offline and as the fallback. */
-var CRISIS_RE=/(suicid|want to die|kill myself|hopeless|end it all|giving up|can.t do this anymore|cannot do this anymore|no point|can.t go on)/;
-var URGENT_RE=/locked (?:me |us )?out|changed the locks|change the locks|lockout|\b(?:water|power|electric|electricity|gas|heat)\b[^.?!]{0,30}(?:shut off|shut-off|shutoff|shut down|cut off|turned off|disconnected)|(?:shut off|shutoff|cut off|turned off|disconnected)[^.?!]{0,30}\b(?:water|power|electric|electricity|gas|heat)\b/;
-var DANGER_RE=/(unsafe|afraid of|scared of|hurt me|abuse|violen|threaten|in danger|hit me|beat me)/;
+   chooses WHICH id fits; rules.js makes the same choice by rules, used offline and as the fallback. */
+var R=window.CN_RULES; /* rules.js: safety tiers and keyword routing, all on this device */
 var ANSWERS={
   crisis:function(){
     return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[],safety:true};
@@ -1176,10 +1324,11 @@ var ANSWERS={
     return {p:p,src:['S4','S1']};
   },
   next_steps:function(){
-    var p=[],st=[],miss2=DOCS.filter(stillNeeded);
+    var p=[],st=[],miss2=docsWith('gather');
     if(state.hearing)st.push(ctx()+' Put it in your calendar and keep your court papers with you.');
+    else if(state.situation==='notice')st.push('With only a 10-day notice, there’s no hearing date yet. If your landlord files a case, the date will be on the court papers.');
     else st.push('Find the hearing date on your court papers, or call the clerk, then add it in My plan.');
-    if(miss2.length)st.push('Gather the documents you still need: '+miss2.map(function(d){return d.label}).join('; ')+'.');
+    if(miss2.length)st.push('Gather these if you can: '+docNames(miss2)+'.');
     if(state.barriers.length)st.push('Deal with what is in the way early: '+state.barriers.map(function(b){return short(b).toLowerCase()}).join(', ')+'. If you can’t solve one, tell the clerk before the hearing.');
     st.push('Talk to free legal help about your own situation. I can explain papers and rules, but I can’t advise you.');
     p.push('These are preparation steps, not legal advice. Here is a list based on your case:');
@@ -1187,26 +1336,27 @@ var ANSWERS={
     return {p:p,src:['S1','S4']};
   },
   documents:function(){
-    var p=[],haveL=DOCS.filter(function(d){return state.docs[d.id]}),missL=DOCS.filter(stillNeeded),laterL=DOCS.filter(function(d){return !state.docs[d.id]&&notYetLabel(d)});
-    p.push('Here is where your documents stand ('+haveL.length+' of '+DOCS.length+').');
-    if(haveL.length)p.push('You have: '+haveL.map(function(d){return d.label}).join('; ')+'.');
-    p.push('Still to gather: '+(missL.length?missL.map(function(d){return d.label}).join('; '):'nothing, you’re set')+'.');
-    if(laterL.length)p.push('Not needed yet, since you only have a 10-day notice: '+laterL.map(function(d){return d.label}).join('; ')+'.');
+    var p=[],haveL=docsWith('have'),gatherL=docsWith('gather'),applyL=docsWith('ifApplies');
+    p.push('Here is where your documents stand.');
+    if(haveL.length)p.push('You have: '+docNames(haveL)+'.');
+    if(gatherL.length)p.push('Good to gather if you can: '+docNames(gatherL)+'.');
+    if(applyL.length)p.push('Only if they apply to you: '+docNames(applyL)+'.');
+    if(state.situation==='notice'&&!state.docs.papers)p.push('You don’t need court papers unless your landlord files a case.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
     return {p:p,src:[]};
   },
   employer_note:function(){
     var p=[],c=ctx(),dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
-    p.push('Hearings are in person. Ask the court clerk how to ask for a different date, and do it as early as you can. Here is a short note you can give your employer. Edit it before you use it.');
-    var note='Hello [manager’s name],\n\nI have a required in-person court appearance on '+dt+'. I would like to request time off for that day. I can share proof of the court date if you need it.\n\nThank you,\n'+(state.name||'[your name]');
+    p.push('Plan to go to your hearing in person. Ask the court clerk how to ask for a different date, and do it as early as you can. Here is a short note you can give your employer. Edit it before you use it.');
+    var note='Hello [manager’s name],\n\nI have a required court hearing on '+dt+'. I would like to request time off for that day. I can share proof of the court date if you need it.\n\nThank you,\n'+(state.name||'[your name]');
     if(c)p.push(c);
     return {p:p,src:['S1'],note:note};
   },
   ride:function(){
     var p=[],c=ctx();
-    p.push('The hearing is held in person at the location printed on your court papers. Plan your trip ahead of time. If you can’t get there, tell the clerk before the hearing instead of simply not going, because a missed hearing can lead to a default judgment.');
+    p.push('Plan to go in person to the place printed on your court papers, unless a judge has said you can appear by Zoom or phone. Plan your trip ahead of time. If you can’t get there, tell the clerk before the hearing instead of simply not going, because a missed hearing can lead to a default judgment.');
     if(c)p.push(c);
-    return {p:p,src:['S1','S4']};
+    return {p:p,src:['S1','S4'],directions:true};
   },
   notice:function(){
     var p=[];
@@ -1214,7 +1364,7 @@ var ANSWERS={
     p.push('A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent.');
     p.push('If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10. Talk to free legal help about your options.');
     p.push('If the 10 days pass, your landlord may file a case, and then court papers come.');
-    if(state.situation==='notice')p.push('You told us you got a 10-day notice, so you may not have a hearing date yet.');
+    if(state.situation==='notice')p.push('You told us you received a 10-day notice, so you may not have a hearing date yet.');
     return {p:p,src:['S3']};
   },
   papers:function(){
@@ -1241,21 +1391,24 @@ var ANSWERS={
     return {p:p,src:['S1','S2']};
   },
   remote:function(){
-    return {p:[REMOTE_TEXT],src:['S7','S4']};
+    return {p:REMOTE_PARTS.slice(),src:['S7','S1','S4']};
+  },
+  interpreter:function(){
+    return {p:INTERP_PARTS.slice(),src:['S12','S13','S7']};
   },
   hearing_date_missing:function(){
     return {p:['Your hearing date is printed on your court papers. Look for a date and time on the summons. Add your case in My plan to see a countdown and reminders.'],src:[]};
   },
   hearing:function(){
     var p=[],c=ctx();
-    p.push('Every eviction case gets an initial hearing, held in person and run by a Small Claims Eviction Diversion Facilitator. Possible results include dismissal, a default judgment, or entering the diversion program.');
+    p.push('Every eviction case gets an initial hearing, run by a Small Claims Eviction Diversion Facilitator. '+MEMO_NOTE+' Possible results include dismissal, a default judgment, or entering the diversion program.');
     p.push('Whether you can stay in the home is decided first. Money owed is decided at a later hearing. Allen County sets every eviction for a settlement conference.');
     if(c)p.push(c);
     var pb=personalBarriers();if(pb)p.push(pb);
     return {p:p,src:['S1','S3']};
   },
   free_help:function(){
-    return {p:['Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview. Legal aid groups may help for free. The court clerk can tell you about local self-help options. [Court contact details: to be added by the court.]'],src:[]};
+    return {p:['Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview. Legal aid groups may help for free. The court clerk can tell you about local self-help options. [Court contact details: to be added by the court.] '+COURT.legalLine],src:['S7']};
   },
   laws:function(){
     return {p:['Laws and court rules are public, but it is hard to know which ones apply to your case. Indiana Legal Help has plain-language guides on evictions, and a legal aid group or lawyer can tell you which rules apply to you. Court staff can explain how the court works, but they cannot give legal advice or say which laws apply to your case.'],src:['S6']};
@@ -1267,55 +1420,38 @@ var ANSWERS={
     return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case. Court staff can explain how the court works, but they cannot give legal advice. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
   }
 };
-/* Safety messages are always answered here, with no network call. */
-function safetyIntent(q){
-  if(CRISIS_RE.test(q))return 'crisis';
-  if(URGENT_RE.test(q))return 'urgent';
-  if(DANGER_RE.test(q))return 'danger';
-  return null;
-}
 /* "I have my lease" checks a document off the list. Runs on this device, before anything else. */
 function checkOff(q){
   var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
   if(have){
     var hit=DOCKEYS.filter(function(k){return k[1].test(have[1])});
     if(hit.length){hit.forEach(function(k){state.docs[k[0]]=true});schedSave();
-      var p=[],miss=DOCS.filter(stillNeeded);
-      p.push('Got it. I checked that off your list ('+docCount()+' of '+DOCS.length+' documents).');
-      if(miss.length)p.push('Still needed: '+miss.map(function(d){return d.label}).join('; ')+'.');
+      var p=[],miss=docsWith('gather');
+      p.push('Got it. I checked that off your list.');
+      if(miss.length)p.push('Good to gather if you can: '+docNames(miss)+'.');
       p.push('Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
       return {p:p,src:[]};}
   }
   return null;
 }
+/* Tier 1 safety words and Tier 2 words that have a topic are answered here, with no network call. */
+function ruleOpts(){return {hasHearing:!!state.hearing}}
 function localReply(raw){
-  var q=raw.toLowerCase(),s=safetyIntent(q);
-  if(s){var a=ANSWERS[s](q);a.id=s;return a}
-  return checkOff(q);
+  var d=R.decide(raw,ruleOpts());
+  if(d.local){
+    var a=ANSWERS[d.id](raw.toLowerCase());a.id=d.id;
+    if(d.note)a.note=d.note;
+    else if(d.id==='crisis'&&R.isNonEnglishSafety(raw))a.p=a.p.concat([CRISIS_ES]);
+    return a;
+  }
+  return checkOff(raw.toLowerCase());
 }
-/* Rule-based routing: the same regular-expression logic the assistant has always used. */
-function routeIntent(raw){
-  var q=raw.toLowerCase(),s=safetyIntent(q);
-  if(s)return s;
-  if(/(should i|what should i do|(?:will i|i will) win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q))return 'advice';
-  if(/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q))return 'next_steps';
-  if(/\b(?:zoom|remote|remotely|virtual|virtually|video)\b|phone hearing|by phone|appear online|attend online|join online/.test(q))return 'remote';
-  if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q))return 'documents';
-  if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q))return 'employer_note';
-  if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q))return 'ride';
-  if(/(10.?day|notice|taped|door)/.test(q)&&!/court papers/.test(q))return 'notice';
-  if(/(summons|court papers|papers|served|notice of claim|posted)/.test(q))return 'papers';
-  if(/(miss|skip|don.t go|not go|no.?show|default|not appear|won.t go)/.test(q))return 'miss';
-  if(/(diversion|program)/.test(q))return 'diversion';
-  if(!state.hearing&&/\b(?:when|what day|what date|what time|which day)\b[^.?!]{0,25}\b(?:hearing|court)\b|\bwhat.?s\b[^.?!]{0,8}\b(?:hearing|court) (?:date|day|time)\b|\bwhat is (?:my |the )?(?:hearing|court) (?:date|day|time)\b/.test(q))return 'hearing_date_missing';
-  if(/(hearing|court date|what happens|settlement|judge|facilitator|first)/.test(q))return 'hearing';
-  if(/\b(?:laws?|statutes?|rules?|codes?|legal rights)\b/.test(q)&&!/rent increase/.test(q))return 'laws';
-  if(/(free help|lawyer|attorney|legal aid|where can i)/.test(q))return 'free_help';
-  return 'not_covered';
-}
+/* Rule-based routing: the same choice the AI router makes, used offline and as the fallback. */
 function reply(raw){
   var l=localReply(raw);if(l)return l;
-  var id=routeIntent(raw),a=ANSWERS[id](raw.toLowerCase());a.id=id;return a;
+  var d=R.decide(raw,ruleOpts()),a=ANSWERS[d.id](raw.toLowerCase());a.id=d.id;
+  if(d.note&&!a.safety)a.note=d.note;
+  return a;
 }
 function addMsg(role,text,extra){
   log.push({role:role,text:text,extra:extra||{}});
@@ -1327,8 +1463,8 @@ function renderLog(){
   el.innerHTML=log.map(function(m,mi){
     if(m.role==='me')return '<div class="msg me"><div class="who">You</div><p>'+esc(m.text)+'</p></div>';
     if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
-    var paras=(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
-    var note=m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'';
+    var paras=(m.extra.note?'<p class="safenote"><strong>'+esc(R.NOTES[m.extra.note])+'</strong></p>':'')+(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
+    var note=(m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'')+(m.extra.directions?directionsHTML():'');
     var again=m.extra.short?'<p><button class="btn small" type="button" data-full="'+mi+'">Show the full answer again</button></p>':'';
     var fu=(mi===lastBot&&m.extra.followups&&m.extra.followups.length)?'<div class="chips" aria-label="Follow-up questions">'+m.extra.followups.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
     var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources. Check the source tags.</p>'+LAWYER:'';
@@ -1341,7 +1477,7 @@ function renderLog(){
 function greet(){
   var p=['Hi'+(state.name?', '+state.name:'')+'. I explain court papers and rules in plain English, using only sample court sources. I can’t give legal advice.'];
   if(state.signedIn&&state.situation)p.push('I have what you shared in My plan, so my answers fit your situation. '+ctx()+(state.barriers.length?' I also see you flagged: '+state.barriers.map(function(b){return short(b).toLowerCase()}).join(', ')+'.':''));
-  else p.push('Tell me what you got, or add your case in My plan so my answers fit you.');
+  else p.push('Tell me what you received, or add your case in My plan so my answers fit you.');
   log=[{role:'bot',text:'',extra:{p:p,src:[]}}];
 }
 function renderAsk(){
@@ -1362,7 +1498,7 @@ function say(r,again){
   /* the same approved answer twice in a row: give the key point, and a button for the full text */
   if(id&&!r.safety&&!again&&id===lastId){
     var m=r.p[0].match(/^[\s\S]*?[.?!](?=\s|$)/),first=m?m[0]:r.p[0];
-    addMsg('bot','',{p:['I covered this just above. The key point:',first],src:r.src,approved:true,short:true,full:r,followups:FOLLOW[id]||FOLLOW.other});
+    addMsg('bot','',{p:['I covered this just above. The key point:',first],src:r.src,note:r.note,approved:true,short:true,full:r,followups:FOLLOW[id]||FOLLOW.other});
     return;
   }
   if(!again)lastId=id;
@@ -1389,6 +1525,7 @@ function ask(t){
     if(!id){say(reply(t));return}
     if(id==='hearing_date_missing'&&state.hearing)id='hearing';
     var r=ANSWERS[id](t.toLowerCase());r.id=id;
+    if(!r.safety&&R.decide(t,ruleOpts()).note==='danger')r.note='danger';
     if(typeof d.language==='string'&&d.language!=='en'){
       if(id==='crisis')r.p=r.p.concat([CRISIS_ES]);
       else if(SAFETY_IDS.indexOf(id)<0)r.p=r.p.concat([AI_NOTE]);
@@ -1410,9 +1547,9 @@ function demoCases(){
   var iso=function(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   return [
     {id:'a',name:'T. Alvarez (demo)',hearing:iso(3),barriers:['ride']},
-    {id:'b',name:'R. Whitfield (demo)',hearing:iso(6),barriers:['work','confused','lang']},
+    {id:'b',name:'R. Whitfield (demo)',hearing:iso(6),barriers:['work','confused','lang'],remote:true,language:'es'},
     {id:'c',name:'M. Okafor (demo)',hearing:iso(12),barriers:[]},
-    {id:'d',name:'S. Lindqvist (demo)',hearing:iso(5),barriers:['access','lang']}
+    {id:'d',name:'S. Lindqvist (demo)',hearing:iso(5),barriers:['access','lang'],language:'my'}
   ];
 }
 var DEMO=demoCases();
@@ -1422,7 +1559,7 @@ function needsHelp(c){return c.barriers.indexOf('access')>-1||c.barriers.indexOf
 function queueList(){
   var list=DEMO.slice();
   if(state.signedIn&&state.share&&state.hearing){
-    list.push({id:'me',name:(state.name||'Jordan')+' (you, shared)',hearing:state.hearing,barriers:state.barriers.slice(),mine:true});
+    list.push({id:'me',name:(state.name||'Jordan')+' (you, shared)',hearing:state.hearing,barriers:state.barriers.slice(),remote:!!state.remote,language:state.language,mine:true});
   }
   return list.map(function(c){c.days=daysUntil(c.hearing);
     var risk=c.barriers.filter(function(b){return ['work','ride','phone','care','access','lang'].indexOf(b)>-1}).length>0;
@@ -1431,7 +1568,7 @@ function queueList(){
 function flags(c){
   var f=[];
   if(c.attention)f.push('<span class="tag bad">Reach out before hearing</span>');
-  c.barriers.forEach(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];f.push('<span class="tag warn">'+esc(short(x.id))+'</span>')});
+  c.barriers.forEach(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];f.push('<span class="tag warn">'+esc(short(x.id))+(b==='lang'&&c.language?': '+esc(LANGS[c.language]||'other'):'')+'</span>')});
   if(!f.length)f.push('<span class="tag ok">None</span>');
   return f.join(' ');
 }
@@ -1454,17 +1591,23 @@ function renderCourt(){
   if(!c){$('#packet').innerHTML='<h2>Case packet</h2><p>Select a case to see what the litigant has shared and suggested next steps.</p>';return}
   var route=[];
   if(c.barriers.indexOf('access')>-1)route.push('Accommodation request: confirm with the court’s accommodation contact.');
-  if(c.barriers.indexOf('lang')>-1)route.push('Schedule an interpreter for the hearing.');
+  if(c.barriers.indexOf('lang')>-1)route.push('Schedule '+(LANGS[c.language]?'a '+LANGS[c.language]+' interpreter':'an interpreter')+' for the hearing.');
   if(c.barriers.indexOf('work')>-1||c.barriers.indexOf('ride')>-1||c.barriers.indexOf('care')>-1)route.push('Higher chance of a missed hearing. Consider a reminder call or a rescheduling conversation, per court policy.');
+  if(c.remote)route.push('The tenant plans to ask the judge to appear by Zoom or phone. This is the judge’s decision.');
   if(c.barriers.indexOf('confused')>-1)route.push('Point to the diversion facilitator briefing and free legal help before the hearing.');
   if(!route.length)route.push('No outreach suggested.');
   var oth=c.barriers.filter(function(b){return ['work','ride','care','phone','confused'].indexOf(b)>-1}).map(function(b){return esc(short(b))});
   var needA=c.barriers.indexOf('access')>-1,needL=c.barriers.indexOf('lang')>-1;
+  var sec=function(id,html){ /* the packet may only show fields named in the consent text */
+    if(!SHARE_FIELDS.some(function(f){return f.id===id}))throw new Error('Not in the consent text: '+id);
+    return '<div data-share="'+id+'">'+html+'</div>';
+  };
   $('#packet').innerHTML='<h2>Packet: '+esc(c.name)+'</h2>'+
     '<p><span class="tag ok">Shared by the litigant</span> Only the items below were shared. No chat history and no contact details.</p>'+
-    '<h3>Prepare for this hearing</h3><div class="prep"><p><strong>Hearing:</strong> '+fmt(parseDate(c.hearing))+', '+(c.days<0?'passed':c.days===0?'today':'in '+c.days+' day'+(c.days===1?'':'s'))+'.</p>'+
-    '<p><strong>Accommodation need:</strong> '+(needA?'Yes':'None reported')+'</p><p><strong>Interpreter need:</strong> '+(needL?'Yes':'None reported')+'</p></div>'+
-    '<h3>Other things the tenant reported</h3><p>'+(oth.length?oth.join(', '):'None reported')+'</p>'+(c.barriers.some(function(b){return ['work','ride','care','access','phone'].indexOf(b)>-1})?'<p class="hint">May need information about asking to appear remotely.</p>':'')+
+    '<h3>Prepare for this hearing</h3><div class="prep">'+sec('date','<p><strong>Hearing:</strong> '+fmt(parseDate(c.hearing))+', '+(c.days<0?'passed':c.days===0?'today':'in '+c.days+' day'+(c.days===1?'':'s'))+'.</p>')+
+    sec('need','<p><strong>Accommodation need:</strong> '+(needA?'Yes':'None reported')+'</p><p><strong>Interpreter need:</strong> '+(needL?'Yes'+(LANGS[c.language]?' ('+LANGS[c.language]+')':c.language==='other'?' (other: name typed on this device)':''):'None reported')+'</p>')+
+    sec('remote','<p><strong>Wants to ask to appear by Zoom or phone:</strong> '+(c.remote?'Yes':'No')+'</p>')+'</div>'+
+    '<h3>Other things the tenant reported</h3>'+sec('other','<p>'+(oth.length?oth.join(', '):'None reported')+'</p>'+(c.barriers.some(function(b){return ['work','ride','care','access','phone'].indexOf(b)>-1})?'<p class="hint">May need information about asking to appear remotely.</p>':''))+
     '<h3>Suggested next steps for staff</h3><ul class="clean">'+route.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>'+
     '<p class="hint">Suggestions are a starting point. A person at the court decides what happens next. This does not give legal advice to the litigant.</p>'+
     '<div class="row"><button class="btn primary" type="button" id="markRev">Mark packet reviewed</button><button class="btn" type="button" id="nudge">Queue a reminder text</button></div>'+
@@ -1562,6 +1705,7 @@ function route(){
   document.title={learn:'Learn',  'my-case':'My plan',ask:'Ask a question',court:'Court staff view'}[h]+' | Court Navigator (prototype)';
   window.scrollTo(0,0);
 }
+$('#courtShare').textContent=shareList('staff');$('#railShare').textContent='With your permission, court staff can see '+shareList('you')+' before your hearing.';
 if(/(?:^|[?&])from=qr(?:&|$)/.test(location.search)){var qw=$('#qrWelcome');if(qw)qw.hidden=false}
 window.addEventListener('hashchange',route);
 if(!location.hash)history.replaceState(null,'','#learn');
@@ -1580,7 +1724,7 @@ var TOUR={
   ],
   staff:[
     {t:'What this shows',x:'This view shows how the tool could help court staff and legal aid prepare for hearings. It uses sample data, and nothing here is run by a court.'},
-    {t:'What staff can see',x:'Only if a tenant chooses to share: the hearing date, any accommodation or interpreter need, and other things that may get in the way, like work or a ride.',go:'#court'},
+    {t:'What staff can see',x:'Only if a tenant chooses to share: '+shareList('staff')+'.',go:'#court'},
     {t:'What staff do not do',x:'Staff do not review documents, and this tool does not give legal advice. Point people to Indiana Legal Help or a legal aid group.'},
     {t:'Using the queue',x:'Filter by hearing week or accommodation need, then open a packet to see what a tenant shared.',last:'Open the staff view',lastGo:'#court'}
   ]

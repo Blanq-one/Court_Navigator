@@ -21,6 +21,15 @@ You will need a domain name you can edit DNS records for (for example `yourgroup
 3. Click **Run**. You should see "Success. No rows returned."
 4. Check: left menu **Table Editor**. You should see `plans` and `reminder_log`. Each should show that Row Level Security is enabled.
 
+**If you already ran an older `schema.sql`:** run these lines once in the same SQL editor. They add the two newer columns and are safe to run again.
+
+```sql
+alter table public.plans add column if not exists remote_request boolean not null default false;
+alter table public.plans add column if not exists language text;
+alter table public.plans drop constraint if exists plans_language_check;
+alter table public.plans add constraint plans_language_check check (language is null or language in ('es', 'my', 'other'));
+```
+
 ## 3. Turn on email sign-in
 
 1. Left menu **Authentication**, then **Sign In / Providers** (older dashboards: **Providers**).
@@ -124,7 +133,8 @@ Click **Delete my account and data** on the plan page and confirm. In Supabase, 
 
 ## What is stored, and what happens to it
 
-- Supabase stores your email (in its own `auth.users` table) and one row per person in `plans`: what they got, hearing date, what might get in the way, which documents they have, the sharing choice, and whether reminders are on. Nothing else: no chat, no name, no address, no case number.
+- Supabase stores your email (in its own `auth.users` table) and one row per person in `plans`: what they received, hearing date, what might get in the way, whether they plan to ask to appear by Zoom or phone, and which interpreter language they need (a code: `es`, `my` or `other`), which documents they have, the sharing choice, and whether reminders are on. Nothing else: no chat, no name, no address, no case number. What a person types in the "Something else" box or the other-language box is never saved.
+- If the person turns on sharing, court staff may see: the hearing date, any accommodation or interpreter need (including the language), whether the tenant plans to ask to appear by Zoom or phone, and other things that might get in the way (like work or a ride). (In this prototype the staff view uses sample data only.)
 - Row level security means a signed-in person can only read and change their own row. `reminder_log` has no policies, so only the server key can use it.
 - Each day the reminder function also deletes any plan whose hearing was more than 30 days ago.
 - Resend's free plan allows 100 emails a day. The function stops at 90 per run to stay under that.
