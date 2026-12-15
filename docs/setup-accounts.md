@@ -124,7 +124,7 @@ Click **Delete my account and data** on the plan page and confirm. In Supabase, 
 
 ## What is stored, and what happens to it
 
-- Supabase stores your email (in its own `auth.users` table) and one row per person in `plans`: what they got, hearing date, what might get in the way, which documents they have, the sharing choice, and whether reminders are on. Nothing else: no chat, no name, no address, no case number.
+- Supabase stores your email (in its own `auth.users` table) and one row per person in `plans`: what they received, hearing date, what might get in the way, which documents they have, the sharing choice, and whether reminders are on. Nothing else: no chat, no name, no address, no case number.
 - Row level security means a signed-in person can only read and change their own row. `reminder_log` has no policies, so only the server key can use it.
 - Each day the reminder function also deletes any plan whose hearing was more than 30 days ago.
 - Resend's free plan allows 100 emails a day. The function stops at 90 per run to stay under that.

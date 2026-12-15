@@ -674,17 +674,17 @@ var SITUATIONS={
   notice:'I only have a 10-day notice from my landlord (no court papers yet)',
   papers:'I have court papers: a notice of claim or summons (even if I also have a 10-day notice)',
   judgment:'The court already made a decision in my case',
-  unsure:'I’m not sure what I got'
+  unsure:'I’m not sure what I received'
 };
 
 /* ---------- learn content ---------- */
 var TOPICS=[
- {id:'notice',q:'I got a 10-day notice taped to my door',tags:'notice 10 day taped door landlord rent pay',src:['S3'],a:[
+ {id:'notice',q:'I received a 10-day notice from my landlord',tags:'notice 10 day taped door landlord rent pay got received',src:['S3'],a:[
   'A 10-day notice is a message from your landlord. It is not a court paper, and it does not mean a judge has decided anything.',
   'A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent.',
   'If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10. Talk to free legal help about your options.',
   'If the 10 days pass, your landlord may file a case with the court. That is when court papers come.']},
- {id:'papers',q:'I got court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date',src:['S2'],a:[
+ {id:'papers',q:'I received court papers. What are they?',tags:'court papers summons notice of claim served posted mailed hearing date got received',src:['S2'],a:[
   'If your landlord files a case, the court issues a notice of claim and a summons. In Allen County, the papers can be posted on your door and mailed to your home.',
   'Find the hearing date on the papers first. It is the most important thing on them.',
   'Keep every paper. You will want them at the hearing.']},
@@ -752,13 +752,13 @@ function renderCase(){
   if(s<=total&&!state.editing){bar='<div class="progress" aria-hidden="true">'+[1,2,3,4].map(function(n){return '<i class="'+(n<=s?'on':'')+'"></i>'}).join('')+'</div>'}
   var h='<div class="panel" style="max-width:52rem">';
   if(s===1){
-    h+=bar+'<p class="hint">Step 1 of 4</p><form id="stepForm"><fieldset><legend>What did you get?</legend>'+
+    h+=bar+'<p class="hint">Step 1 of 4</p><form id="stepForm"><fieldset><legend>What did you receive?</legend>'+
       Object.keys(SITUATIONS).map(function(k){return opt('radio','sit',k,state.situation===k,SITUATIONS[k])}).join('')+'</fieldset>'+
       '<div class="row"><button class="btn primary" type="submit">Next</button></div></form>';
   }else if(s===2){
     h+=bar+'<p class="hint">Step 2 of 4</p><form id="stepForm"><fieldset><legend>When is your hearing?</legend>';
     if(state.situation==='notice'){
-      h+='<p>You don’t have a court date yet. A hearing date appears only if your landlord files a case. If court papers come, add the date here.</p><p><button class="btn" type="button" id="alsoPapers">I also have court papers</button></p>';
+      h+='<p>With only a 10-day notice, there’s no court date yet. A hearing date comes only if your landlord files a case. If any paper you have says Summons or Notice of Claim, you have court papers: tap “I also have court papers.”</p><p><button class="btn" type="button" id="alsoPapers">I also have court papers</button></p>';
     }else{
       h+='<p class="hint">The date is printed on your court papers. If you have the papers, look for a date and time.</p>'+
         '<label class="field" for="hd">Hearing date</label><input id="hd" type="date" value="'+esc(state.hearing)+'">'+
@@ -875,7 +875,7 @@ function planHTML(){
       h+='<h3>Your reminders</h3><ul class="clean">'+rem.map(function(r){return '<li>'+r[1]+': '+fmt(r[0])+'</li>'}).join('')+'</ul><p><button class="btn small" type="button" data-act="ics">Add to my calendar</button></p><p class="hint">Downloads a calendar file with your hearing date and these reminders. It does not include your name or case details.</p>';
     }
   }else if(state.situation==='notice'){
-    h+='<p>You don’t have a hearing yet. A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent'+chips(['S3'])+'. Free legal help can talk through your options.</p>';
+    h+='<p>You don’t have a hearing yet. A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent'+chips(['S3'])+'. Free legal help can talk through your options.</p><p>If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10'+chips(['S3'])+'.</p>';
   }else{
     h+='<div class="notice bad" role="note"><p><strong>No hearing date saved.</strong> Look on your court papers for a date and time, or call the clerk. Missing a hearing can lead to a default judgment'+chips(['S4'])+'.</p></div>';
   }
@@ -887,7 +887,7 @@ function planHTML(){
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see your hearing date, any accommodation or interpreter need, and other things that might get in your way (like work or a ride). Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
   var ans=[
-    ['What you got',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
+    ['What you received',state.situation?SITUATIONS[state.situation]:'Not answered yet',1],
     ['Hearing date',state.hearing?fmt(parseDate(state.hearing)):(state.situation==='notice'?'No hearing yet':(state.unknownDate?'I can’t find the date':'Not added')),2],
     ['What might get in the way',(state.barriers.length||otherText())?state.barriers.map(function(b){return BARRIERS.filter(function(z){return z.id===b})[0].label}).concat(otherText()?['Something else: '+otherText()]:[]).join('; '):'Nothing selected',3],
     ['Documents and sharing',docCount()+' checked off. Sharing with court staff: '+(state.share?'On':'Off'),4]
@@ -1017,7 +1017,7 @@ function acctInner(){
       '<div class="row"><button class="btn" type="button" id="acctOut">Sign out</button><button class="btn" type="button" id="acctDel">Delete my account and data</button></div>';
   }
   h+='<p class="hint legal-link"><a href="#privacy" id="privLink">What we save</a></p>'+
-    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you got, your hearing date, what might get in the way, and which documents you have. We never save your chat. Reminder emails never include case details. You can delete everything at any time.</p></div></details>';
+    '<details class="topic" id="privacy"><summary>What we save</summary><div class="body"><p>If you sign in we save your email and your plan answers: what you received, your hearing date, what might get in the way, and which documents you have. We never save your chat. Reminder emails never include case details. You can delete everything at any time.</p></div></details>';
   return h;
 }
 function renderAcct(){
@@ -1224,7 +1224,7 @@ var ANSWERS={
     p.push('A 10-day notice does not end your lease by itself. If you pay everything you owe within the 10 days, your landlord cannot go forward with an eviction over that unpaid rent.');
     p.push('If you do not pay, your landlord would still have to start the eviction process to end your lease. Do not assume your lease ended on day 10. Talk to free legal help about your options.');
     p.push('If the 10 days pass, your landlord may file a case, and then court papers come.');
-    if(state.situation==='notice')p.push('You told us you got a 10-day notice, so you may not have a hearing date yet.');
+    if(state.situation==='notice')p.push('You told us you received a 10-day notice, so you may not have a hearing date yet.');
     return {p:p,src:['S3']};
   },
   papers:function(){
@@ -1334,7 +1334,7 @@ function renderLog(){
 function greet(){
   var p=['Hi'+(state.name?', '+state.name:'')+'. I explain court papers and rules in plain English, using only sample court sources. I can’t give legal advice.'];
   if(state.signedIn&&state.situation)p.push('I have what you shared in My plan, so my answers fit your situation. '+ctx()+(state.barriers.length?' I also see you flagged: '+state.barriers.map(function(b){return short(b).toLowerCase()}).join(', ')+'.':''));
-  else p.push('Tell me what you got, or add your case in My plan so my answers fit you.');
+  else p.push('Tell me what you received, or add your case in My plan so my answers fit you.');
   log=[{role:'bot',text:'',extra:{p:p,src:[]}}];
 }
 function renderAsk(){
