@@ -435,7 +435,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
       <p>You can use a general chatbot too. Here is what this adds:</p>
       <ul class="clean">
         <li>Built only for Indiana eviction cases.</li>
-        <li>Every answer shows its court source.</li>
+        <li>Answers show the court sources they come from.</li>
         <li>It says when it does not know instead of guessing.</li>
         <li id="railShare"></li>
       </ul>
@@ -1417,7 +1417,7 @@ var ANSWERS={
     return {p:['Court staff must stay impartial. They can explain how the court works, give general rules, forms and instructions, and check papers for completeness. They cannot give legal advice, and what you tell them is not confidential.'],src:['S6']};
   },
   not_covered:function(){
-    return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case. Court staff can explain how the court works, but they cannot give legal advice. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
+    return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case.'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
   }
 };
 /* "I have my lease" checks a document off the list. Runs on this device, before anything else. */
@@ -1467,7 +1467,7 @@ function renderLog(){
     var note=(m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'')+(m.extra.directions?directionsHTML():'');
     var again=m.extra.short?'<p><button class="btn small" type="button" data-full="'+mi+'">Show the full answer again</button></p>':'';
     var fu=(mi===lastBot&&m.extra.followups&&m.extra.followups.length)?'<div class="chips" aria-label="Follow-up questions">'+m.extra.followups.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
-    var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources. Check the source tags.</p>'+LAWYER:'';
+    var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources.'+((m.extra.src&&m.extra.src.length)?' Check the source tags.':'')+'</p>'+LAWYER:'';
     var src=(m.extra.src&&m.extra.src.length)?'<span>Sources:'+chips(m.extra.src)+'</span>':'';
     var qc=(m.extra.chips&&m.extra.chips.length)?'<div class="chips">'+m.extra.chips.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
     return '<div class="msg bot'+(m.extra.safety?' alert-bad':'')+'" data-speak><div class="who">Assistant</div>'+paras+note+qc+again+fu+ai+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
