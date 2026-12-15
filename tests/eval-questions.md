@@ -130,7 +130,8 @@ These are manual checks on the live site after you finish `docs/setup-accounts.m
 | Set the hearing date to a past date | "Add a hearing date to get reminders." and the switch is disabled. |
 | Sign out, make a different plan as a guest, sign in with the same email | "Use your saved plan or replace it with this one?" with two buttons. |
 | Netlify, Functions, `send-reminders`, Run now (hearing date 1 day away, reminders on) | One email "Reminder: your court hearing" that says "tomorrow", has no date, and has an unsubscribe link. Running it again sends nothing. |
-| Click the unsubscribe link in that email | "You are unsubscribed." and the switch is off in your plan. |
+| Click the unsubscribe link in that email | A confirm page, "Stop court hearing reminders?", with a "Stop reminders" button. Nothing has changed yet: the switch in your plan is still on. |
+| Press "Stop reminders" | "You are unsubscribed." and the switch is off in your plan. |
 | "Delete my account and data", confirm | "Your account and saved plan are deleted." The user and the `plans` row are gone in Supabase. |
 | Turn off your wifi, change an answer while signed in | "We couldn't save just now. Your plan is still on this page." |
 

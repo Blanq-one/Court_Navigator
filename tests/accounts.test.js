@@ -157,36 +157,69 @@ test('delete-account: a valid token deletes that same user and nobody else', asy
 });
 
 // ---------- unsubscribe ----------
-test('unsubscribe turns reminders off only for a valid token', async function () {
+const unsubGet = function (u, t) { return { httpMethod: 'GET', queryStringParameters: { u: u, t: t } }; };
+const unsubForm = function (u, t) { return { httpMethod: 'POST', queryStringParameters: {}, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'u=' + encodeURIComponent(u) + '&t=' + encodeURIComponent(t) }; };
+
+test('unsubscribe GET with a valid token only shows a confirm page and changes nothing', async function () {
   const calls = [];
   global.fetch = async function (url, init) { calls.push({ url: String(url), init: init }); return json({}, 204); };
-  const bad = await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { u: UID, t: 'wrong' } });
-  assert.equal(bad.statusCode, 400);
-  const missing = await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { u: UID } });
-  assert.equal(missing.statusCode, 400);
-  const noUser = await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { t: lib.signUnsub(UID) } });
-  assert.equal(noUser.statusCode, 400);
-  const wrongUser = await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { u: OTHER, t: lib.signUnsub(UID) } });
-  assert.equal(wrongUser.statusCode, 400);
-  assert.equal(calls.length, 0);
+  const res = await unsubscribe.handler(unsubGet(UID, lib.signUnsub(UID)));
+  assert.equal(res.statusCode, 200);
+  assert.match(res.body, /Stop court hearing reminders\?/);
+  assert.match(res.body, /<form method="post"/);
+  assert.match(res.body, /name="u" value="/);
+  assert.match(res.body, /name="t" value="/);
+  assert.ok(!/You are unsubscribed/.test(res.body));
+  assert.equal(calls.length, 0, 'a GET must make no calls at all');
+});
 
-  const ok = await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { u: UID, t: lib.signUnsub(UID) } });
-  assert.equal(ok.statusCode, 200);
-  assert.match(ok.body, /You are unsubscribed/);
+test('unsubscribe GET with a bad or missing token gets 400 and makes no calls', async function () {
+  const calls = [];
+  global.fetch = async function (url, init) { calls.push({ url: String(url), init: init }); return json({}, 204); };
+  assert.equal((await unsubscribe.handler(unsubGet(UID, 'wrong'))).statusCode, 400);
+  assert.equal((await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { u: UID } })).statusCode, 400);
+  assert.equal((await unsubscribe.handler({ httpMethod: 'GET', queryStringParameters: { t: lib.signUnsub(UID) } })).statusCode, 400);
+  assert.equal((await unsubscribe.handler(unsubGet(OTHER, lib.signUnsub(UID)))).statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test('unsubscribe form POST turns reminders off with one PATCH and shows the unsubscribed page', async function () {
+  const calls = [];
+  global.fetch = async function (url, init) { calls.push({ url: String(url), init: init }); return json({}, 204); };
+  const res = await unsubscribe.handler(unsubForm(UID, lib.signUnsub(UID)));
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['Content-Type'], /text\/html/);
+  assert.match(res.body, /You are unsubscribed/);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].init.method, 'PATCH');
   assert.equal(calls[0].url, 'https://example.supabase.test/rest/v1/plans?user_id=eq.' + UID);
   assert.deepEqual(JSON.parse(calls[0].init.body), { reminders_on: false });
 });
 
-test('unsubscribe accepts one-click POST', async function () {
+test('unsubscribe form POST with a bad token gets 400 and changes nothing', async function () {
+  const calls = [];
+  global.fetch = async function (url, init) { calls.push({ url: String(url), init: init }); return json({}, 204); };
+  assert.equal((await unsubscribe.handler(unsubForm(UID, 'wrong'))).statusCode, 400);
+  assert.equal((await unsubscribe.handler(unsubForm(OTHER, lib.signUnsub(UID)))).statusCode, 400);
+  assert.equal((await unsubscribe.handler({ httpMethod: 'POST', queryStringParameters: {}, body: '' })).statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test('unsubscribe accepts a mail app one-click POST and returns JSON', async function () {
   const calls = [];
   global.fetch = async function (url, init) { calls.push({ url: String(url), init: init }); return json({}, 204); };
   const res = await unsubscribe.handler({ httpMethod: 'POST', queryStringParameters: { u: UID, t: lib.signUnsub(UID) }, body: 'List-Unsubscribe=One-Click' });
   assert.equal(res.statusCode, 200);
+  assert.deepEqual(JSON.parse(res.body), { ok: true });
   assert.equal(calls.length, 1);
-  assert.equal((await unsubscribe.handler({ httpMethod: 'POST', queryStringParameters: { u: UID, t: 'x' } })).statusCode, 400);
+  assert.equal(calls[0].init.method, 'PATCH');
+  assert.equal((await unsubscribe.handler({ httpMethod: 'POST', queryStringParameters: { u: UID, t: 'x' }, body: 'List-Unsubscribe=One-Click' })).statusCode, 400);
   assert.equal((await unsubscribe.handler({ httpMethod: 'PUT', queryStringParameters: {} })).statusCode, 405);
+});
+
+test('unsubscribe reports a failed update as 500', async function () {
+  global.fetch = async function () { return json({}, 500); };
+  assert.equal((await unsubscribe.handler(unsubForm(UID, lib.signUnsub(UID)))).statusCode, 500);
 });
 
 // ---------- send-reminders ----------

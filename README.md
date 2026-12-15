@@ -76,7 +76,7 @@ netlify.toml                       Netlify settings and the daily reminder sched
 netlify/functions/chat.js          the AI router (Groq)
 netlify/functions/intents.js       the answer ids and one-line descriptions (no answer text)
 netlify/functions/send-reminders.js  daily reminder emails and plan cleanup
-netlify/functions/unsubscribe.js   turns reminders off
+netlify/functions/unsubscribe.js   confirm page on GET; turns reminders off only on POST
 netlify/functions/delete-account.js  deletes an account and its plan
 netlify/lib/_lib.js                shared helpers (plan validation, dates, tokens, Supabase calls)
 supabase/schema.sql                tables and row-level security
@@ -165,6 +165,22 @@ All county details used by the newer features are in one `COURT` block near the 
 3. Keep `showCoordinatorPhone` and `showRemoteLetter` off until the court approves them.
 4. Leave `hearingPlaceName` and `hearingAddress` empty until the court confirms the building.
 5. `tests/court.test.js` checks that the flags are off, the hearing place is empty, and no unapproved phone number appears. Update it when a court approves something.
+
+## Reminders: how unsubscribe works
+
+The unsubscribe link in a reminder email opens a confirm page ("Stop court hearing reminders?"). **A GET never changes anything.** Email security scanners open links automatically, and they would otherwise switch reminders off. Only the button on that page (a POST) turns reminders off and shows "You are unsubscribed." A mail app's one-click unsubscribe (a POST with `List-Unsubscribe=One-Click`) also works and returns `{ok:true}`. Bad or missing tokens get 400, and other methods get 405.
+
+## Text reminders (not built)
+
+Text message reminders are not built. They would need:
+
+- a paid texting provider
+- carrier registration for automated texts (check the current US rules for registering a campaign)
+- opt-in consent wording, shown before any text is sent
+- STOP and HELP handling
+- a budget (per-message and monthly fees)
+
+The Fishbane et al. study in the team's research found that text reminders reduced missed court dates. That is the reason to consider them, once a court or funder can support the cost and the consent rules.
 
 ## Real sharing with court staff (not built)
 
