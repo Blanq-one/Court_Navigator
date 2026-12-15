@@ -155,6 +155,7 @@ body[data-view="court"] .layout{max-width:1040px}
 @media (max-width:1099.98px){.steps-compact{display:block}}
 .qr-stub{border:1px solid var(--line);border-radius:0;background:var(--surface);overflow:hidden;margin-bottom:1.2rem;display:none}
 body:not([data-view="learn"]) .qr-stub{display:none!important}
+body[data-view="learn"] .sitesearch{display:none}
 .qr-stub h2{font-size:1.15rem;margin:0;padding:.8rem 1rem 0}
 .qr-stub .qr{padding:1rem;background:#fff;display:grid;place-items:center}
 .qr-stub .qr svg{width:100%;max-width:220px;height:auto;display:block}
@@ -202,11 +203,6 @@ details.topic>summary::-webkit-details-marker{display:none}
 details.topic>summary::after{content:"+";font-size:1.5rem;line-height:1;border:2px solid var(--ink);border-radius:2px;width:34px;height:34px;display:grid;place-items:center;flex:none}
 details.topic[open]>summary::after{content:"−"}
 details.topic .body{padding:0 1.1rem 1.1rem;border-top:1px solid var(--line);padding-top:1rem}
-.cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--navy);color:var(--on-navy);border:0;border-top:3px solid var(--gold);border-radius:0;padding:1.2rem;margin-top:1.4rem}
-.cta h2{margin:0 0 .2rem;color:inherit}
-.cta p{margin:0;color:inherit}
-.cta .btn{border-color:var(--on-navy);background:var(--on-navy);color:var(--navy)}
-.cta :focus-visible{outline-color:var(--gold)}
 dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.2rem;margin:0}
 dl.gloss dt{font-weight:700}
 dl.gloss dd{margin:0}
@@ -442,16 +438,12 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
     <input id="q" type="search" enterkeyhint="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
   </div>
   <div id="topics"></div>
-  <div class="cta">
-    <div><h2>Want help with your own case?</h2><p>Answer a few questions and get a plan.</p></div>
-    <a class="btn" href="#my-case" >Make my plan</a>
-  </div>
 </section>
 
 <!-- MY CASE -->
 <section class="view" id="v-my-case" aria-labelledby="h-case" hidden>
   <div class="intro">
-    <h1 id="h-case">My case</h1>
+    <h1 id="h-case">My plan</h1>
     <p class="what"><strong>What you can do here:</strong> Answer four short questions. Skip any you don’t know. Your plan appears at the end.</p>
     <p class="lede">A few questions, one at a time. You can skip anything you don’t know.</p>
   </div>
@@ -461,7 +453,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
 <!-- ASK -->
 <section class="view" id="v-ask" aria-labelledby="h-ask" hidden>
   <div class="intro">
-    <h1 id="h-ask">Ask the assistant</h1>
+    <h1 id="h-ask">Ask a question</h1>
     <p class="what"><strong>What you can do here:</strong> Tap a suggested question or type your own. Every answer shows its sources.</p>
     <p class="lede" id="askLede">Ask in your own words. Answers come only from court sources, and each one shows which.</p>
   </div>
@@ -667,7 +659,7 @@ var TIPS={
   access:'Courts are generally required to provide reasonable accommodations. Tell the clerk early what you need.',
   lang:'Ask the clerk early about an interpreter.',
   phone:'A public library computer works. You can also call the clerk for your hearing date. Write the date on paper.',
-  confused:'Ask the assistant to explain each paper, or bring them to legal aid.'
+  confused:'Use Ask a question to have each paper explained, or bring them to legal aid.'
 };
 ['work','ride','care','access','phone'].forEach(function(k){TIPS[k]+=REMOTE_TIP});
 var SITUATIONS={
@@ -726,7 +718,7 @@ function renderTopics(filter){
     body+=LAWYER;
     return '<details class="topic" id="t-'+t.id+'"'+(f&&list.length===1?' open':'')+'><summary>'+esc(t.q)+'</summary><div class="body" data-speak>'+body+
       '<div class="acts"><button class="btn small quiet listen" type="button">Listen</button> '+(t.src.length?'Sources:'+chips(t.src):'')+'</div></div></details>';
-  }).join(''):'<div class="panel"><p><strong>No match.</strong> Try a different word, or ask the assistant.</p><a class="btn" href="#ask" style="text-decoration:none;display:inline-flex;align-items:center">Ask a question</a></div>';
+  }).join(''):'<div class="panel"><p><strong>No match.</strong> Try a different word, or ask a question.</p><a class="btn" href="#ask" style="text-decoration:none;display:inline-flex;align-items:center">Ask a question</a></div>';
 }
 $('#q').addEventListener('input',function(e){renderTopics(e.target.value)});
 

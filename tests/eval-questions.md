@@ -1,6 +1,6 @@
 # Questions to try on the live site
 
-Type each one in **Ask the assistant** on the deployed Netlify site (the function does not run when `index.html` is opened from disk). Each answer must be one of our approved answers with its source tags, and it must end with "Written and approved by our team from court sources. Check the source tags."
+Type each one in **Ask a question** on the deployed Netlify site (the function does not run when `index.html` is opened from disk). Each answer must be one of our approved answers with its source tags, and it must end with "Written and approved by our team from court sources. Check the source tags."
 
 | Question | Expected result |
 | --- | --- |
@@ -116,7 +116,7 @@ These are manual checks on the live site after you finish `docs/setup-accounts.m
 
 | Try this | Expected result |
 | --- | --- |
-| Open My case with no account | The four questions appear straight away. There is no phone or code sign-in. |
+| Open My plan with no account | The four questions appear straight away. There is no phone or code sign-in. |
 | Finish the plan, scroll below the document checklist | "Save your plan and get reminders", with an email box, an unchecked reminders box, and "Email me a sign-in link". |
 | Tap "What we save" | The privacy panel opens and says what is saved and that chat is never saved. |
 | Enter your email, tick reminders, send | "Check your email for the link. You can close this page." |
