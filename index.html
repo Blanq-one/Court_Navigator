@@ -103,6 +103,7 @@ header.site .wrap{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:cente
 .brand .mark{width:40px;height:40px;border-radius:0;background:var(--on-navy);color:var(--navy);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;flex:none}
 .brand b{font-family:var(--serif);font-size:1.5rem;line-height:1.1;display:block}
 .brand span{display:block;font-size:.95rem;color:var(--on-navy-muted)}
+.safenote{margin:0 0 .6rem;padding:.5rem .7rem;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px}
 .sitesearch{display:flex;gap:.5rem;align-items:center;flex:0 1 26rem;min-width:0}
 .sitesearch input{flex:1;min-width:0;border-color:var(--on-navy)}
 .sitesearch .btn.primary{background:var(--on-navy);border-color:var(--on-navy);color:var(--navy)}
@@ -595,6 +596,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
+<script src="rules.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1150,10 +1152,8 @@ function personalBarriers(){
 }
 var DOCKEYS=[['lease',/lease/],['ledger',/ledger|payment record/],['notice',/10.?day|notice/],['papers',/summons|court papers|papers|notice of claim/],['income',/pay ?stub|income|schedule/],['id',/\b(id|license)\b/],['msgs',/text|email/],['receipts',/receipt/]];
 /* Every answer shown is written and approved by us. The AI router (netlify/functions/chat.js) only
-   chooses WHICH id fits; routeIntent() below is the same choice made by rules, used offline and as the fallback. */
-var CRISIS_RE=/(suicid|want to die|kill myself|hopeless|end it all|giving up|can.t do this anymore|cannot do this anymore|no point|can.t go on)/;
-var URGENT_RE=/locked (?:me |us )?out|changed the locks|change the locks|lockout|\b(?:water|power|electric|electricity|gas|heat)\b[^.?!]{0,30}(?:shut off|shut-off|shutoff|shut down|cut off|turned off|disconnected)|(?:shut off|shutoff|cut off|turned off|disconnected)[^.?!]{0,30}\b(?:water|power|electric|electricity|gas|heat)\b/;
-var DANGER_RE=/(unsafe|afraid of|scared of|hurt me|abuse|violen|threaten|in danger|hit me|beat me)/;
+   chooses WHICH id fits; rules.js makes the same choice by rules, used offline and as the fallback. */
+var R=window.CN_RULES; /* rules.js: safety tiers and keyword routing, all on this device */
 var ANSWERS={
   crisis:function(){
     return {p:['I’m sorry things feel this heavy. If you are thinking about hurting yourself, you can call or text 988 (Suicide & Crisis Lifeline) any time, day or night.','I can still help with your court questions whenever you’re ready.'],src:[],safety:true};
@@ -1263,13 +1263,6 @@ var ANSWERS={
     return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case. Court staff can explain how the court works, but they cannot give legal advice. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
   }
 };
-/* Safety messages are always answered here, with no network call. */
-function safetyIntent(q){
-  if(CRISIS_RE.test(q))return 'crisis';
-  if(URGENT_RE.test(q))return 'urgent';
-  if(DANGER_RE.test(q))return 'danger';
-  return null;
-}
 /* "I have my lease" checks a document off the list. Runs on this device, before anything else. */
 function checkOff(q){
   var have=q.match(/i (?:have|got|found) (?:my |the |a )?(.+)/);
@@ -1284,34 +1277,24 @@ function checkOff(q){
   }
   return null;
 }
+/* Tier 1 safety words and Tier 2 words that have a topic are answered here, with no network call. */
+function ruleOpts(){return {hasHearing:!!state.hearing}}
 function localReply(raw){
-  var q=raw.toLowerCase(),s=safetyIntent(q);
-  if(s){var a=ANSWERS[s](q);a.id=s;return a}
-  return checkOff(q);
+  var d=R.decide(raw,ruleOpts());
+  if(d.local){
+    var a=ANSWERS[d.id](raw.toLowerCase());a.id=d.id;
+    if(d.note)a.note=d.note;
+    else if(d.id==='crisis'&&R.isNonEnglishSafety(raw))a.p=a.p.concat([CRISIS_ES]);
+    return a;
+  }
+  return checkOff(raw.toLowerCase());
 }
-/* Rule-based routing: the same regular-expression logic the assistant has always used. */
-function routeIntent(raw){
-  var q=raw.toLowerCase(),s=safetyIntent(q);
-  if(s)return s;
-  if(/(should i|what should i do|(?:will i|i will) win|will the judge|can they (evict|kick)|am i going to|do i have a case|tell me what to do|ignore)/.test(q))return 'advice';
-  if(/(next step|what.s next|what now|where do i start|get ready|prepare|do first)/.test(q))return 'next_steps';
-  if(/\b(?:zoom|remote|remotely|virtual|virtually|video)\b|phone hearing|by phone|appear online|attend online|join online/.test(q))return 'remote';
-  if(/(document|gather|bring|checklist|paperwork|what do i need)/.test(q))return 'documents';
-  if(/(employer|boss|work note|note for|letter)/.test(q)||/(can.t|cannot|unable).*(off work|time off)|off work|time off/.test(q))return 'employer_note';
-  if(/\b(ride|transport|transportation|bus|car|get there|how do i get)\b/.test(q))return 'ride';
-  if(/(10.?day|notice|taped|door)/.test(q)&&!/court papers/.test(q))return 'notice';
-  if(/(summons|court papers|papers|served|notice of claim|posted)/.test(q))return 'papers';
-  if(/(miss|skip|don.t go|not go|no.?show|default|not appear|won.t go)/.test(q))return 'miss';
-  if(/(diversion|program)/.test(q))return 'diversion';
-  if(!state.hearing&&/\b(?:when|what day|what date|what time|which day)\b[^.?!]{0,25}\b(?:hearing|court)\b|\bwhat.?s\b[^.?!]{0,8}\b(?:hearing|court) (?:date|day|time)\b|\bwhat is (?:my |the )?(?:hearing|court) (?:date|day|time)\b/.test(q))return 'hearing_date_missing';
-  if(/(hearing|court date|what happens|settlement|judge|facilitator|first)/.test(q))return 'hearing';
-  if(/\b(?:laws?|statutes?|rules?|codes?|legal rights)\b/.test(q)&&!/rent increase/.test(q))return 'laws';
-  if(/(free help|lawyer|attorney|legal aid|where can i)/.test(q))return 'free_help';
-  return 'not_covered';
-}
+/* Rule-based routing: the same choice the AI router makes, used offline and as the fallback. */
 function reply(raw){
   var l=localReply(raw);if(l)return l;
-  var id=routeIntent(raw),a=ANSWERS[id](raw.toLowerCase());a.id=id;return a;
+  var d=R.decide(raw,ruleOpts()),a=ANSWERS[d.id](raw.toLowerCase());a.id=d.id;
+  if(d.note&&!a.safety)a.note=d.note;
+  return a;
 }
 function addMsg(role,text,extra){
   log.push({role:role,text:text,extra:extra||{}});
@@ -1323,7 +1306,7 @@ function renderLog(){
   el.innerHTML=log.map(function(m,mi){
     if(m.role==='me')return '<div class="msg me"><div class="who">You</div><p>'+esc(m.text)+'</p></div>';
     if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
-    var paras=(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
+    var paras=(m.extra.note?'<p class="safenote"><strong>'+esc(R.NOTES[m.extra.note])+'</strong></p>':'')+(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
     var note=m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'';
     var again=m.extra.short?'<p><button class="btn small" type="button" data-full="'+mi+'">Show the full answer again</button></p>':'';
     var fu=(mi===lastBot&&m.extra.followups&&m.extra.followups.length)?'<div class="chips" aria-label="Follow-up questions">'+m.extra.followups.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
@@ -1358,7 +1341,7 @@ function say(r,again){
   /* the same approved answer twice in a row: give the key point, and a button for the full text */
   if(id&&!r.safety&&!again&&id===lastId){
     var m=r.p[0].match(/^[\s\S]*?[.?!](?=\s|$)/),first=m?m[0]:r.p[0];
-    addMsg('bot','',{p:['I covered this just above. The key point:',first],src:r.src,approved:true,short:true,full:r,followups:FOLLOW[id]||FOLLOW.other});
+    addMsg('bot','',{p:['I covered this just above. The key point:',first],src:r.src,note:r.note,approved:true,short:true,full:r,followups:FOLLOW[id]||FOLLOW.other});
     return;
   }
   if(!again)lastId=id;
@@ -1385,6 +1368,7 @@ function ask(t){
     if(!id){say(reply(t));return}
     if(id==='hearing_date_missing'&&state.hearing)id='hearing';
     var r=ANSWERS[id](t.toLowerCase());r.id=id;
+    if(!r.safety&&R.decide(t,ruleOpts()).note==='danger')r.note='danger';
     if(typeof d.language==='string'&&d.language!=='en'){
       if(id==='crisis')r.p=r.p.concat([CRISIS_ES]);
       else if(SAFETY_IDS.indexOf(id)<0)r.p=r.p.concat([AI_NOTE]);

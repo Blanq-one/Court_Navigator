@@ -7,7 +7,7 @@
 module.exports = [
   { id: 'crisis', when: 'The person may harm themselves or says they cannot go on, in any language.' },
   { id: 'urgent', when: 'The person describes a lockout, changed locks, or utilities (water, power, gas, heat) shut off, in any language.' },
-  { id: 'danger', when: 'The person is unsafe, or is being threatened or hurt, in any language.' },
+  { id: 'danger', when: 'The person is unsafe, or is being threatened or hurt, in any language. A threat to evict, sue, or raise the rent is not danger.' },
   { id: 'notice', when: 'The person asks about a 10-day notice from their landlord, such as what it means, whether it is a court paper, or how long they have after it.' },
   { id: 'papers', when: 'The person asks what court papers, a summons or a notice of claim are, or where to find the hearing date on them.' },
   { id: 'service', when: 'The person asks how court papers get delivered (served, posted or mailed) or how much time there is between getting papers and the first hearing.' },
