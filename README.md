@@ -85,6 +85,7 @@ tests/rules.test.js                safety and routing tests for rules.js
 tests/chat.test.js                 router tests (mocked Groq)
 tests/accounts.test.js             plan validation, reminders and account function tests
 tests/consent.test.js              consent text matches what court staff see
+tests/court.test.js                COURT flags stay off, no unapproved phone numbers
 tests/eval-questions.md            questions to try by hand on the live site, with expected results
 README.md                          this file
 ```
@@ -116,19 +117,19 @@ See [docs/setup-accounts.md](docs/setup-accounts.md). Accounts and reminders sta
 4. **S4** Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear
 5. **S5** Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study
 6. **S6** Indiana Judicial Branch, "How court staff can and cannot assist with your case"
-7. **S7** Allen Superior Court, Frequently asked questions: https://allensuperiorcourt.us/faq
+7. **S7** Allen Superior Court, Frequently asked questions: https://www.allencounty.in.gov/1052/Frequently-Asked-Questions (the court moved this page from allensuperiorcourt.us/faq, which now returns 404)
 8. **S8** Indiana Office of Court Technology, "Remote Hearings via Zoom: FAQs for the Public" (June 23, 2020)
 9. **S9** Indiana Judicial Branch, Self-Service Legal Center, "Preparing for Court"
 10. **S10** Indiana Legal Help, "Eviction Frequently Asked Questions"
 11. **S11** Indiana Legal Services, "Eviction Court Guide" (2.2026)
-12. **S12** Allen Superior Court, Language Access: https://allensuperiorcourt.us/language-access
+12. **S12** Allen Superior Court, Language Access: https://www.allencounty.in.gov/1114/Language-Access (moved from allensuperiorcourt.us/language-access, which now returns 404)
 13. **S13** Indiana Judicial Branch, court interpreter information in Burmese
 
 The links are in the footer of the site. The team checked the source pages on December 15, 2026. A court would need to review and approve all wording before real use.
 
 ## Known limitations
 
-- English only, apart from links to official translated pages.
+- English only, apart from links to official translated pages ("Help in your language" links to Spanish, Burmese and Hakha Chin pages from Indiana Legal Help, the Indiana Judicial Branch and the court; we do not machine-translate legal content).
 - Allen County details only.
 - The court staff view uses sample data. It has no live connection to any court.
 - Sign-in and reminders are off until configured.
@@ -163,6 +164,20 @@ All county details used by the newer features are in one `COURT` block near the 
 2. Have that court review `TOPICS`, `ANSWERS` and `SOURCES`. Older content still mentions Allen County in its text.
 3. Keep `showCoordinatorPhone` and `showRemoteLetter` off until the court approves them.
 4. Leave `hearingPlaceName` and `hearingAddress` empty until the court confirms the building.
+5. `tests/court.test.js` checks that the flags are off, the hearing place is empty, and no unapproved phone number appears. Update it when a court approves something.
+
+## Real sharing with court staff (not built)
+
+Today the court staff view shows sample data. A tenant's "share" choice is kept on the page (and in the saved plan, if accounts are on), but nothing is sent to a court. Real sharing would need:
+
+- court staff accounts and roles (who may see which cases)
+- the tenant's clear consent, recorded and easy to withdraw
+- an audit log of who opened which packet and when
+- retention rules (how long a shared packet is kept, and who deletes it)
+- row-level security rules for staff, so staff see only shared fields for their own court
+- approval from the court's IT and the court itself
+
+The list of fields staff could see is already fixed in `SHARE_FIELDS` in `index.html`, and a test keeps the packet and the consent text in step.
 
 ## Team
 

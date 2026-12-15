@@ -1,6 +1,6 @@
 # Questions to try on the live site
 
-Type each one in **Ask a question** on the deployed Netlify site (the function does not run when `index.html` is opened from disk). Each answer must be one of our approved answers with its source tags, and it must end with "Written and approved by our team from court sources. Check the source tags."
+Type each one in **Ask a question** on the deployed Netlify site (the function does not run when `index.html` is opened from disk). Each answer must be one of our approved answers with its source tags, and it must end with "Written and approved by our team from court sources." followed by " Check the source tags." only when the answer shows source tags (for example, the `not_covered` answer has none).
 
 | Question | Expected result |
 | --- | --- |

@@ -435,7 +435,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
       <p>You can use a general chatbot too. Here is what this adds:</p>
       <ul class="clean">
         <li>Built only for Indiana eviction cases.</li>
-        <li>Every answer shows its court source.</li>
+        <li>Answers show the court sources they come from.</li>
         <li>It says when it does not know instead of guessing.</li>
         <li id="railShare"></li>
       </ul>
@@ -443,6 +443,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
   </div>
   <div class="notice ok" id="qrWelcome" role="note" hidden><p><strong>You scanned the code on your court papers.</strong> Start with the basics below, or make your plan.</p></div>
   <div class="notice" role="note"><div><p><strong>Information, not legal advice.</strong> For advice about your own case, talk to free legal help.</p><p class="county">Some details here come from Allen County, Indiana. Other counties may do things differently. Check your papers or call your clerk.</p></div></div>
+  <div id="langHelpLearn"></div>
   <div class="search">
     <label for="q" class="field" style="position:absolute;left:-999px">Search topics</label>
     <input id="q" type="search" enterkeyhint="search" placeholder="Search: hearing, notice, miss court" autocomplete="off">
@@ -468,6 +469,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
     <p class="lede" id="askLede">Ask in your own words. Answers come only from court sources, and each one shows which.</p>
   </div>
   <div class="notice info guard" role="note"><p><strong>What the assistant will not do:</strong> tell you what to do in your case, predict what a judge will decide, or write legal documents. It explains, reminds, and points you to people who can help.</p></div>
+  <div id="langHelpAsk"></div>
   <details class="topic" id="demoScript"><summary>Presenting? Demo script</summary><div class="body"><p>Load Jordan’s case, then click these in order. Each one shows a different part of the design.</p><p><button class="btn small primary" type="button" id="loadDemo2">Load Jordan’s demo case</button></p><ol class="clean">
 <li><button class="btn small quiet" type="button" data-q="What’s next for me?">What’s next for me?</button> A personal preparation list built from Jordan’s case.</li>
 <li><button class="btn small quiet" type="button" data-q="What happens at my hearing?">What happens at my hearing?</button> Court sources, plus Jordan’s date and barriers.</li>
@@ -624,7 +626,7 @@ var COURT={
   coordinatorPhone:'(260) 449-7662', showCoordinatorPhone:false, showRemoteLetter:false, /* both off until the court approves */
   legalLine:'Allen County Bar Association Legal Line: free, Tuesdays 5 to 7 p.m., (260) 423-2358. Check the court FAQ for current hours.',
   transitName:'Citilink', transitPlannerUrl:'https://fwcitilink.com/trip-planner/',
-  faqUrl:'https://allensuperiorcourt.us/faq', languageAccessUrl:'https://allensuperiorcourt.us/language-access'
+  faqUrl:'https://www.allencounty.in.gov/1052/Frequently-Asked-Questions', languageAccessUrl:'https://www.allencounty.in.gov/1114/Language-Access'
 };
 
 /* ---------- sample approved sources ---------- */
@@ -635,11 +637,11 @@ var SOURCES={
   S4:{t:'Indiana Small Claims Rule 10(B): default judgment when a defendant does not appear'},
   S5:{t:'Fox & Wines (2024), Coding evictions: St. Joseph County court watch eviction study',u:'https://law.nd.edu/assets/559046/coding_evictions_st_joseph_county_court_watch_eviction_study.pdf'},
   S6:{t:'Indiana Judicial Branch, How court staff can and cannot assist with your case',u:'https://www.in.gov/courts/selfservice/unrepresented/help/'},
-  S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://allensuperiorcourt.us/faq'},
+  S7:{t:'Allen Superior Court, Frequently asked questions',u:'https://www.allencounty.in.gov/1052/Frequently-Asked-Questions'},
   S9:{t:'Indiana Judicial Branch, Self-Service Legal Center, Preparing for Court',u:'https://www.in.gov/courts/selfservice/unrepresented/checklist/'},
   S10:{t:'Indiana Legal Help, Eviction Frequently Asked Questions',u:'https://indianalegalhelp.org/eviction-frequently-asked-questions/'},
   S11:{t:'Indiana Legal Services, Eviction Court Guide (2.2026)',u:'https://www.indianalegalservices.org/wp-content/uploads/2026/02/2026-ILS-Eviction-Court-Info-Sheet-v1.pdf'},
-  S12:{t:'Allen Superior Court, Language Access',u:'https://allensuperiorcourt.us/language-access'},
+  S12:{t:'Allen Superior Court, Language Access',u:'https://www.allencounty.in.gov/1114/Language-Access'},
   S13:{t:'Indiana Judicial Branch, court interpreter information in Burmese',u:'https://www.in.gov/courts/services/burmese'},
   S8:{t:'Indiana Office of Court Technology, Remote Hearings via Zoom: FAQs for the Public (June 23, 2020)',u:'https://www.in.gov/courts/files/remote-hearings-faqs.pdf'}
 };
@@ -668,7 +670,7 @@ var DOCS=[
   {id:'papers',label:'Court papers (notice of claim and summons)',what:'The notice of claim and summons from the court. The hearing date and place are on it.'},
   {id:'income',label:'Proof my income changed (pay stubs, a cut schedule)',what:'Pay stubs, a letter from your employer, or a schedule showing your hours were cut.'},
   {id:'id',label:'Photo ID',what:'A government photo ID. Keep it with you in case the court or legal aid asks.'},
-  {id:'msgs',label:'Texts or emails with my landlord',what:'Messages with your landlord about rent, repairs, or the notice. Screenshots work.'},
+  {id:'msgs',label:'Texts or emails with my landlord',what:'Messages with your landlord about rent, repairs, or the notice. Indiana Legal Services says the court can’t look at your phone, so print texts, emails and photos or save them to a thumb drive.',src:['S11']},
   {id:'receipts',label:'Receipts for any payments I made',what:'Confirmations or receipts for any payment you made, including partial payments.'}
 ];
 var STEPS=[
@@ -730,6 +732,13 @@ var SITUATIONS={
 };
 
 /* ---------- learn content ---------- */
+/* what to bring to court: one list for the plan box, the Learn topic and the assistant */
+var BRING=[
+  ['Bring copies of any papers you want the judge to see.',['S9']],
+  ['Bring 3 copies: one for you, one for the other side, and one for the court.',['S10']],
+  ['Indiana Legal Services says the court can’t look at your phone, so print texts, emails and photos or save them to a thumb drive.',['S11']],
+  ['Bring only what applies to your case.',[]]
+];
 var TOPICS=[
  {id:'notice',q:'I received a 10-day notice from my landlord',tags:'notice 10 day taped door landlord rent pay got received',src:['S3'],a:[
   'A 10-day notice is a message from your landlord. It is not a court paper, and it does not mean a judge has decided anything.',
@@ -753,6 +762,7 @@ var TOPICS=[
   'Court dockets show a paper notice mailed to the tenant after a default judgment.',
   'If you truly can’t attend, tell the clerk before the hearing. Use the assistant to find out what to ask.']},
  {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S1','S4'],a:REMOTE_PARTS},
+ {id:'bring',q:'What should I bring to court?',tags:'bring court copies documents papers print phone thumb drive evidence photos texts emails receipts',src:['S9','S10','S11'],a:BRING.map(function(b){return b[0]})},
  {id:'interpreter',q:'Can I get an interpreter?',tags:'interpreter translation translate spanish burmese language sign language asl english',src:['S12','S13','S7'],a:INTERP_PARTS},
  {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help legal line bar association',src:['S7'],a:[
   'Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview for common legal problems. Legal aid groups may be able to help for free.',
@@ -962,6 +972,19 @@ document.addEventListener('click',function(e){ /* one handler, because chat mess
   if(!i.value.trim()){e.preventDefault();$('[role=status]',box).textContent='Type the address from your court papers first.';i.focus();return}
   dirLink(a,box);
 });
+/* Help in your language: links to official pages that are already translated. We do not translate legal content. */
+var NEWTAB=' target="_blank" rel="noopener noreferrer"',SRTAB='<span class="sr"> (opens in a new tab)</span>';
+var LANG_LINKS=[
+  {code:'es',html:'<a lang="es" hreflang="es" href="https://indianalegalhelp.org/desprecio-preguntas-frecuentes-2/?lang=es"'+NEWTAB+'>Español'+SRTAB+'</a> (Indiana Legal Help: eviction questions and answers)'},
+  {code:'my',html:'<a hreflang="my" href="'+SOURCES.S13.u+'"'+NEWTAB+'><span lang="my">မြန်မာ</span> (Burmese)'+SRTAB+'</a> (Indiana Judicial Branch: your right to an interpreter)'},
+  {code:'hakha',html:'<a href="https://www.in.gov/courts/services/hakha"'+NEWTAB+'>Hakha Chin'+SRTAB+'</a> (Indiana Judicial Branch: your right to an interpreter)'},
+  {code:'court',html:'<a href="'+esc(COURT.languageAccessUrl)+'"'+NEWTAB+'>'+esc(COURT.name)+': Language Access'+SRTAB+'</a>'}
+];
+function langHelpHTML(only){
+  if(only)return LANG_LINKS.filter(function(l){return l.code===only}).map(function(l){return l.html}).join('');
+  return '<div class="notice info" role="group" aria-labelledby="h-langhelp-'+(++DIR_UID)+'" data-speak><div><h3 id="h-langhelp-'+DIR_UID+'" style="margin-top:0">Help in your language</h3><p class="hint">These are official pages that are already translated. We do not translate legal information ourselves.</p><ul class="clean">'+
+    LANG_LINKS.map(function(l){return '<li>'+l.html+'</li>'}).join('')+'</ul></div></div>';
+}
 function otherText(){return state.otherOn?state.other:''}
 var REMOTE_BARRIERS=['work','ride','care','access','phone'];
 function remoteCardHTML(){
@@ -1015,8 +1038,10 @@ function planHTML(){
     h+='<h3>Help for what’s in your way</h3><ul class="clean">'+state.barriers.map(function(b){var x=BARRIERS.filter(function(z){return z.id===b})[0];return '<li><strong>'+esc(x.label)+'.</strong> '+esc(b==='lang'?langTip():TIPS[b])+(b==='lang'?chips(['S12','S13','S7']):'')+'</li>'}).join('')+(otherText()?'<li><strong>Something else:</strong> '+esc(otherText())+'. Tell free legal help or the court about this early.</li>':'')+'</ul>';
     if(!state.remote&&state.barriers.some(function(b){return REMOTE_BARRIERS.indexOf(b)>-1}))h+='<p class="hint">You can ask to appear by Zoom or phone. <button class="btn small" type="button" data-act="remote">Show me how</button></p>';
   }
+  if(state.barriers.indexOf('lang')>-1)h+=langHelpHTML();
   if(state.remote)h+=remoteCardHTML();
-  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+(d.src?chips(d.src):'')+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<div class="notice info" role="group" aria-labelledby="h-bring" data-speak><div><h3 id="h-bring" style="margin-top:0">What to bring to court</h3><ul class="clean">'+BRING.map(function(b){return '<li>'+esc(b[0])+chips(b[1])+'</li>'}).join('')+'</ul><p><a href="'+SOURCES.S10.u+'" target="_blank" rel="noopener noreferrer">Indiana Legal Help: eviction questions and answers<span class="sr"> (opens in a new tab)</span></a></p></div></div>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see '+shareList('you')+'. '+NEVER_SHARED+' Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
@@ -1343,7 +1368,8 @@ var ANSWERS={
     if(applyL.length)p.push('Only if they apply to you: '+docNames(applyL)+'.');
     if(state.situation==='notice'&&!state.docs.papers)p.push('You don’t need court papers unless your landlord files a case.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
-    return {p:p,src:[]};
+    p.push('Bring copies of papers you want the judge to see, and print anything that is on your phone. Indiana Legal Services says the court can’t look at your phone.');
+    return {p:p,src:['S9','S11']};
   },
   employer_note:function(){
     var p=[],c=ctx(),dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
@@ -1417,7 +1443,7 @@ var ANSWERS={
     return {p:['Court staff must stay impartial. They can explain how the court works, give general rules, forms and instructions, and check papers for completeness. They cannot give legal advice, and what you tell them is not confidential.'],src:['S6']};
   },
   not_covered:function(){
-    return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case. Court staff can explain how the court works, but they cannot give legal advice. You can try:'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
+    return {p:['I don’t have that in the court sources, so I won’t guess. Free legal help can answer questions about your own case.'],src:[],chips:['What happens at my hearing?','What if I miss it?','Where can I get free help?','What documents do I need?']};
   }
 };
 /* "I have my lease" checks a document off the list. Runs on this device, before anything else. */
@@ -1465,12 +1491,13 @@ function renderLog(){
     if(m.extra.pending)return '<div class="msg bot"><div class="who">Assistant</div><p>'+esc(m.extra.p[0])+'</p></div>';
     var paras=(m.extra.note?'<p class="safenote"><strong>'+esc(R.NOTES[m.extra.note])+'</strong></p>':'')+(m.extra.lead?'<p>'+esc(m.extra.lead)+'</p>':'')+m.extra.p.map(function(x){return '<p>'+esc(x)+'</p>'}).join('');
     var note=(m.extra.note?'<pre>'+esc(m.extra.note)+'</pre>':'')+(m.extra.directions?directionsHTML():'');
+    var lh=m.extra.langhelp?'<p class="hint">'+langHelpHTML(m.extra.langhelp)+'</p>':'';
     var again=m.extra.short?'<p><button class="btn small" type="button" data-full="'+mi+'">Show the full answer again</button></p>':'';
     var fu=(mi===lastBot&&m.extra.followups&&m.extra.followups.length)?'<div class="chips" aria-label="Follow-up questions">'+m.extra.followups.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
-    var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources. Check the source tags.</p>'+LAWYER:'';
+    var ai=m.extra.approved?'<p class="hint">Written and approved by our team from court sources.'+((m.extra.src&&m.extra.src.length)?' Check the source tags.':'')+'</p>'+LAWYER:'';
     var src=(m.extra.src&&m.extra.src.length)?'<span>Sources:'+chips(m.extra.src)+'</span>':'';
     var qc=(m.extra.chips&&m.extra.chips.length)?'<div class="chips">'+m.extra.chips.map(function(s){return '<button class="btn small quiet" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>':'';
-    return '<div class="msg bot'+(m.extra.safety?' alert-bad':'')+'" data-speak><div class="who">Assistant</div>'+paras+note+qc+again+fu+ai+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
+    return '<div class="msg bot'+(m.extra.safety?' alert-bad':'')+'" data-speak><div class="who">Assistant</div>'+paras+lh+note+qc+again+fu+ai+'<div class="acts"><button class="btn small quiet listen" type="button">Listen</button>'+src+'</div></div>';
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
@@ -1528,7 +1555,7 @@ function ask(t){
     if(!r.safety&&R.decide(t,ruleOpts()).note==='danger')r.note='danger';
     if(typeof d.language==='string'&&d.language!=='en'){
       if(id==='crisis')r.p=r.p.concat([CRISIS_ES]);
-      else if(SAFETY_IDS.indexOf(id)<0)r.p=r.p.concat([AI_NOTE]);
+      else if(SAFETY_IDS.indexOf(id)<0){r.p=r.p.concat([AI_NOTE]);if(d.language==='es'||d.language==='my')r.langhelp=d.language}
     }
     say(r);
   }
@@ -1705,6 +1732,7 @@ function route(){
   document.title={learn:'Learn',  'my-case':'My plan',ask:'Ask a question',court:'Court staff view'}[h]+' | Court Navigator (prototype)';
   window.scrollTo(0,0);
 }
+$('#langHelpLearn').innerHTML=langHelpHTML();$('#langHelpAsk').innerHTML=langHelpHTML();
 $('#courtShare').textContent=shareList('staff');$('#railShare').textContent='With your permission, court staff can see '+shareList('you')+' before your hearing.';
 if(/(?:^|[?&])from=qr(?:&|$)/.test(location.search)){var qw=$('#qrWelcome');if(qw)qw.hidden=false}
 window.addEventListener('hashchange',route);
