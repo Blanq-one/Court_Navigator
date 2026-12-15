@@ -64,6 +64,18 @@ test('no consent sentence is typed by hand: they are all built from SHARE_FIELDS
   assert.ok(/id="railShare"/.test(html) && /id="courtShare"/.test(html));
 });
 
+test('the README and the setup guide list the same fields staff may see', function () {
+  const list = shareFields();
+  const names = list.map(function (f) { return f.staff; });
+  const joined = names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
+  ['README.md', path.join('docs', 'setup-accounts.md')].forEach(function (f) {
+    const t = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.ok(t.includes(joined), f + ' must contain: ' + joined);
+    assert.match(t, /Something else/);
+    assert.match(t, /other-language box/);
+  });
+});
+
 test('free-text boxes are never part of the shared or saved data', function () {
   assert.ok(/var NEVER_SHARED=/.test(html));
   const plan = html.slice(html.indexOf('function planRow()'), html.indexOf('/* the demo buttons'));
