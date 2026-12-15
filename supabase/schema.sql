@@ -13,9 +13,13 @@ create table if not exists public.plans (
                 check (docs <@ array['lease', 'ledger', 'notice', 'papers', 'income', 'id', 'msgs', 'receipts']::text[]
                        and cardinality(docs) <= 8),
   share         boolean not null default false,
+  remote_request boolean not null default false,
   reminders_on  boolean not null default false,
   updated_at    timestamptz not null default now()
 );
+
+-- Added later (safe to run again): whether the person plans to ask to appear by Zoom or phone.
+alter table public.plans add column if not exists remote_request boolean not null default false;
 
 alter table public.plans enable row level security;
 

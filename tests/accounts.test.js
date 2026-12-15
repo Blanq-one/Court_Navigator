@@ -28,7 +28,7 @@ const json = function (body, status) {
 };
 
 // ---------- validatePlan ----------
-const good = { situation: 'papers', hearing_date: '2026-07-01', barriers: ['work', 'ride'], docs: ['lease', 'id'], share: true, reminders_on: false };
+const good = { situation: 'papers', hearing_date: '2026-07-01', barriers: ['work', 'ride'], docs: ['lease', 'id'], share: true, remote_request: true, reminders_on: false };
 
 test('validatePlan accepts a good plan and an empty plan', function () {
   assert.equal(lib.validatePlan(good), true);
@@ -48,6 +48,9 @@ test('validatePlan rejects bad values', function () {
     { docs: ['lease', 'ledger', 'notice', 'papers', 'income', 'id', 'msgs', 'receipts', 'lease'] },
     { barriers: 'work' },
     { share: 'yes' },
+    { remote_request: 'yes' },
+    { remote_request: 1 },
+    { remote_request: null },
     { reminders_on: 1 },
     { name: 'Jordan' }
   ];
