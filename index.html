@@ -668,7 +668,7 @@ var DOCS=[
   {id:'papers',label:'Court papers (notice of claim and summons)',what:'The notice of claim and summons from the court. The hearing date and place are on it.'},
   {id:'income',label:'Proof my income changed (pay stubs, a cut schedule)',what:'Pay stubs, a letter from your employer, or a schedule showing your hours were cut.'},
   {id:'id',label:'Photo ID',what:'A government photo ID. Keep it with you in case the court or legal aid asks.'},
-  {id:'msgs',label:'Texts or emails with my landlord',what:'Messages with your landlord about rent, repairs, or the notice. Screenshots work.'},
+  {id:'msgs',label:'Texts or emails with my landlord',what:'Messages with your landlord about rent, repairs, or the notice. Indiana Legal Services says the court can’t look at your phone, so print texts, emails and photos or save them to a thumb drive.',src:['S11']},
   {id:'receipts',label:'Receipts for any payments I made',what:'Confirmations or receipts for any payment you made, including partial payments.'}
 ];
 var STEPS=[
@@ -730,6 +730,13 @@ var SITUATIONS={
 };
 
 /* ---------- learn content ---------- */
+/* what to bring to court: one list for the plan box, the Learn topic and the assistant */
+var BRING=[
+  ['Bring copies of any papers you want the judge to see.',['S9']],
+  ['Bring 3 copies: one for you, one for the other side, and one for the court.',['S10']],
+  ['Indiana Legal Services says the court can’t look at your phone, so print texts, emails and photos or save them to a thumb drive.',['S11']],
+  ['Bring only what applies to your case.',[]]
+];
 var TOPICS=[
  {id:'notice',q:'I received a 10-day notice from my landlord',tags:'notice 10 day taped door landlord rent pay got received',src:['S3'],a:[
   'A 10-day notice is a message from your landlord. It is not a court paper, and it does not mean a judge has decided anything.',
@@ -753,6 +760,7 @@ var TOPICS=[
   'Court dockets show a paper notice mailed to the tenant after a default judgment.',
   'If you truly can’t attend, tell the clerk before the hearing. Use the assistant to find out what to ask.']},
  {id:'remote',q:'Can I appear by Zoom or phone?',tags:'zoom remote virtual video phone hearing by phone appear online attend online join online',src:['S7','S1','S4'],a:REMOTE_PARTS},
+ {id:'bring',q:'What should I bring to court?',tags:'bring court copies documents papers print phone thumb drive evidence photos texts emails receipts',src:['S9','S10','S11'],a:BRING.map(function(b){return b[0]})},
  {id:'interpreter',q:'Can I get an interpreter?',tags:'interpreter translation translate spanish burmese language sign language asl english',src:['S12','S13','S7'],a:INTERP_PARTS},
  {id:'help',q:'Where can I get free help?',tags:'free help lawyer legal aid attorney indiana legal help self-help legal line bar association',src:['S7'],a:[
   'Indiana Legal Help (indianalegalhelp.org) has guides and a guided interview for common legal problems. Legal aid groups may be able to help for free.',
@@ -1016,7 +1024,8 @@ function planHTML(){
     if(!state.remote&&state.barriers.some(function(b){return REMOTE_BARRIERS.indexOf(b)>-1}))h+='<p class="hint">You can ask to appear by Zoom or phone. <button class="btn small" type="button" data-act="remote">Show me how</button></p>';
   }
   if(state.remote)h+=remoteCardHTML();
-  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<h3>Your documents</h3><p class="hint">Gather what applies to you. You don’t need every one.</p><ul class="checks">'+DOCS.map(function(d){var y=state.docs[d.id],t=DOC_TAGS[docStatus(d)];return '<li><span class="dot '+(y?'y':'n')+'" aria-hidden="true">'+(y?'✓':'')+'</span><span>'+esc(d.label)+' <span class="tag'+(t[0]?' '+t[0]:'')+'">'+t[1]+'</span><details class="what-is"><summary>What is this?</summary><p>'+esc(d.what)+(d.src?chips(d.src):'')+'</p></details></span></li>'}).join('')+'</ul>';
+  h+='<div class="notice info" role="group" aria-labelledby="h-bring" data-speak><div><h3 id="h-bring" style="margin-top:0">What to bring to court</h3><ul class="clean">'+BRING.map(function(b){return '<li>'+esc(b[0])+chips(b[1])+'</li>'}).join('')+'</ul><p><a href="'+SOURCES.S10.u+'" target="_blank" rel="noopener noreferrer">Indiana Legal Help: eviction questions and answers<span class="sr"> (opens in a new tab)</span></a></p></div></div>';
   h+='<p class="legal-link">Free guides and forms: <a href="https://indianalegalhelp.org" target="_blank" rel="noopener noreferrer">Indiana Legal Help (indianalegalhelp.org)<span class="sr"> (opens in a new tab)</span></a></p>';
   if(ACCOUNTS)h+='<section id="acctBox" aria-labelledby="h-acct" style="margin:1.2rem 0">'+acctInner()+'</section>';
   h+='<div class="notice '+(state.share?'ok':'info')+'" role="note"><p><strong>Sharing with court staff: '+(state.share?'On':'Off')+'.</strong> '+(state.share?'Court staff can see '+shareList('you')+'. '+NEVER_SHARED+' Court staff do not review your documents.':'Nobody at the court can see your information.')+'</p></div>';
@@ -1343,7 +1352,8 @@ var ANSWERS={
     if(applyL.length)p.push('Only if they apply to you: '+docNames(applyL)+'.');
     if(state.situation==='notice'&&!state.docs.papers)p.push('You don’t need court papers unless your landlord files a case.');
     p.push('Tell me when you find one, for example “I have my lease,” and I’ll check it off. Court staff do not review your documents. Indiana Legal Help or legal aid can help you check them.');
-    return {p:p,src:[]};
+    p.push('Bring copies of papers you want the judge to see, and print anything that is on your phone. Indiana Legal Services says the court can’t look at your phone.');
+    return {p:p,src:['S9','S11']};
   },
   employer_note:function(){
     var p=[],c=ctx(),dt=state.hearing?fmt(parseDate(state.hearing)):'[hearing date]';
