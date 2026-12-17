@@ -160,7 +160,10 @@ body[data-view="court"] .layout{max-width:1040px}
 .steps-compact{background:var(--band);border:1px solid var(--line);border-radius:0;padding:1rem 1rem .2rem;margin-top:1rem}
 .steps-compact h2{font-size:1.15rem;margin:0 0 .8rem}
 .what{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:0;padding:.6rem .9rem;margin:0 0 1rem}
-.why h2{font-size:1.25rem}
+.info-link{margin:.4rem 0 0}
+.info-btn{font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:.25rem .3rem;background:none;border:0;border-radius:var(--radius);color:var(--accent);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.info-btn:hover{text-decoration-thickness:2px}
+.info-btn .i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border:2px solid currentColor;border-radius:50%;font:700 .9rem/1 var(--serif);font-style:italic;text-decoration:none}
 .county{margin-top:.4rem!important}
 @media (max-width:1099.98px){.steps-compact{display:block}}
 .qr-stub{border:1px solid var(--line);border-radius:0;background:var(--surface);overflow:hidden;margin-bottom:1.2rem;display:none}
@@ -303,6 +306,16 @@ footer ol{padding-left:1.2rem;margin:.4rem 0}
 footer.site .fine{border-top:1px solid var(--navy-line);padding-top:1rem;margin:0}
 footer.site a{display:inline-flex;align-items:center;min-height:48px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 5rem);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:var(--radius);font-weight:700;z-index:90;max-width:92vw}
+/* "Why this, not ChatGPT?" popup */
+dialog.infodlg{width:min(30rem,calc(100vw - 1rem));max-width:30rem;max-height:90dvh;overflow-x:hidden;overflow-y:auto;margin:auto;padding:0;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:0;font-size:1rem;line-height:1.6;overscroll-behavior:contain}
+dialog.infodlg::backdrop{background:rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:no-preference){dialog.infodlg[open]{animation:tourfade .15s linear}dialog.infodlg::backdrop{animation:tourfade .15s linear}}
+.info-head{position:sticky;top:0;z-index:1;display:flex;gap:.75rem;align-items:flex-start;justify-content:space-between;padding:1rem 1rem .5rem;background:var(--surface)}
+.info-head h2{margin:0;flex:1;min-width:0;font-size:1.25rem;overflow-wrap:anywhere}
+.info-head h2:focus{outline:none}
+.info-x{flex:none;font-size:1.4rem;line-height:1;padding:.2rem .9rem}
+.info-body{padding:.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html.modal-open,html.modal-open body{overflow:hidden}
 /* first-visit tour */
 .top-actions{display:flex;gap:.5rem;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
 .topbar .wrap{flex-wrap:wrap}
@@ -422,6 +435,7 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
     <h1 id="h-learn">Eviction court information for Indiana tenants</h1>
     <p class="lede">Understand your court papers, prepare for your hearing, and find free legal help.</p>
     <div class="row"><a class="btn primary" href="#my-case">Make my plan</a><a class="btn" href="#ask">Ask a question</a></div>
+    <p class="info-link"><button type="button" class="info-btn" id="whyBtn" aria-haspopup="dialog"><span class="i" aria-hidden="true">i</span>Why this, not ChatGPT?</button></p>
     <section class="panel quick" aria-labelledby="h-quick" style="margin-top:1rem"><h2 id="h-quick">Quick links</h2><ul>
       <li><a href="#learn" data-topic="notice">10-day notice</a></li>
       <li><a href="#learn" data-topic="papers">Court papers</a></li>
@@ -430,16 +444,6 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
       <li><a href="#learn" data-topic="help">Free legal help</a></li>
     </ul></section>
     <section class="steps-compact" aria-labelledby="h-steps2"><h2 id="h-steps2">How it works</h2><ol class="steps" id="stepsCompact"></ol></section>
-    <section class="panel why" aria-labelledby="h-why" style="margin-top:1rem">
-      <h2 id="h-why">How is this different from ChatGPT?</h2>
-      <p>You can use a general chatbot too. Here is what this adds:</p>
-      <ul class="clean">
-        <li>Built only for Indiana eviction cases.</li>
-        <li>Answers show the court sources they come from.</li>
-        <li>It says when it does not know instead of guessing.</li>
-        <li id="railShare"></li>
-      </ul>
-    </section>
   </div>
   <div class="notice ok" id="qrWelcome" role="note" hidden><p><strong>You scanned the code on your court papers.</strong> Start with the basics below, or make your plan.</p></div>
   <div class="notice" role="note"><div><p><strong>Information, not legal advice.</strong> For advice about your own case, talk to free legal help.</p><p class="county">Some details here come from Allen County, Indiana. Other counties may do things differently. Check your papers or call your clerk.</p></div></div>
@@ -577,6 +581,19 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
   <a href="#my-case" data-nav="my-case"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 13l2.5 2.5 4.5-5"/></svg><span>My plan</span></a>
   <a href="#ask" data-nav="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Ask a question</span></a>
 </nav>
+<dialog class="infodlg" id="whyDlg" role="dialog" aria-modal="true" aria-labelledby="whyTitle">
+  <div class="info-head"><h2 id="whyTitle" tabindex="-1">Why this and not ChatGPT?</h2><button type="button" class="btn quiet info-x" id="whyX" aria-label="Close">&times;</button></div>
+  <div class="info-body">
+    <p>You can use a general chatbot too. Here is what this adds:</p>
+    <ul class="clean">
+      <li>Built only for Indiana eviction cases.</li>
+      <li>Answers show the court sources they come from.</li>
+      <li>It says when it does not know instead of guessing.</li>
+      <li id="railShare"></li>
+    </ul>
+    <div class="row"><button type="button" class="btn primary" id="whyOk">Got it</button></div>
+  </div>
+</dialog>
 <dialog class="tour" id="tour" aria-labelledby="tourTitle">
   <div class="tour-head"><h2 id="tourTitle" tabindex="-1"></h2><button type="button" class="btn quiet" id="tourSkip">Skip</button></div>
   <div class="tour-body">
@@ -1799,6 +1816,36 @@ tourEl.addEventListener('keydown',function(e){
       a=document.activeElement,first=f[0],lastB=f[f.length-1];
   if(e.shiftKey&&(a===first||a===$('#tourTitle'))){e.preventDefault();lastB.focus()}
   else if(!e.shiftKey&&a===lastB){e.preventDefault();first.focus()}
+});
+/* "Why this, not ChatGPT?" popup. Handlers are attached once, so reopening never stacks them. */
+var whyDlg=$('#whyDlg'),whyBtn=$('#whyBtn');
+function whyOpen(){
+  if(whyDlg.open)return;
+  if(whyDlg.showModal)whyDlg.showModal();else whyDlg.setAttribute('open','');
+  root.classList.add('modal-open');
+  $('#whyTitle').focus();
+}
+function whyClose(){
+  if(!whyDlg.open)return;
+  if(whyDlg.close)whyDlg.close();else whyDlg.removeAttribute('open');
+  whyDone(); /* do not wait for the close event, so focus and scrolling are restored at once */
+}
+function whyDone(){root.classList.remove('modal-open');whyBtn.focus()}
+whyBtn.onclick=whyOpen;
+$('#whyX').onclick=whyClose;
+$('#whyOk').onclick=whyClose;
+whyDlg.addEventListener('close',whyDone);
+whyDlg.addEventListener('click',function(e){ /* a click on the dialog itself, outside its content, is the dim backdrop */
+  if(e.target!==whyDlg)return;
+  var r=whyDlg.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)whyClose();
+});
+whyDlg.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.preventDefault();whyClose();return}
+  if(e.key!=='Tab')return;
+  var f=$$('button',whyDlg).filter(function(b){return b.offsetParent!==null&&!b.disabled}),a=document.activeElement,first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(a===first||a===$('#whyTitle'))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
 });
 $('#tourBtn').addEventListener('click',function(){tourOpen(this)});
 $('#fTour').addEventListener('click',function(e){e.preventDefault();tourOpen(this)});
