@@ -46,10 +46,16 @@ function mockFetch(responses) {
 }
 const route = function (intent, language) { return JSON.stringify({ intent: intent, language: language || 'en' }); };
 
+// What the function wrote with console.error, as parsed objects. Reset before every test.
+let errorLines = [];
+const reasons = function () { return errorLines.map(function (l) { return JSON.parse(l).fallback_reason; }); };
+
 test.beforeEach(function (t) {
   process.env.GROQ_API_KEY = 'test-key-not-real';
   delete process.env.GROQ_MODEL;
+  errorLines = [];
   t.mock.method(console, 'log', function () {});
+  t.mock.method(console, 'error', function (s) { errorLines.push(String(s)); });
 });
 
 test('intents list has the expected ids and no answer text', function () {
@@ -107,7 +113,7 @@ test('request: Bearer key, default model, temperature 0, JSON mode, system promp
   const c = calls[0];
   assert.equal(c.init.headers.Authorization, 'Bearer test-key-not-real');
   assert.equal(c.init.headers['Content-Type'], 'application/json');
-  assert.equal(c.body.model, 'llama-3.3-70b-versatile');
+  assert.equal(c.body.model, 'openai/gpt-oss-120b');
   assert.equal(c.body.temperature, 0);
   assert.deepEqual(c.body.response_format, { type: 'json_object' });
   assert.equal(c.body.messages[0].role, 'system');
@@ -128,15 +134,21 @@ test('the request never contains a token-limit parameter', async function () {
   });
 });
 
-test('GROQ_MODEL overrides the default model; an empty one uses the default', async function () {
+test('GROQ_MODEL overrides the default model; an empty or whitespace-only one uses the default', async function () {
   process.env.GROQ_MODEL = 'some-other-model';
   let calls = mockFetch([groqReply(route('notice'))]);
   await handler(event(ask('notice')));
   assert.equal(calls[0].body.model, 'some-other-model');
-  process.env.GROQ_MODEL = '';
+  process.env.GROQ_MODEL = '  some-other-model \n';
   calls = mockFetch([groqReply(route('notice'))]);
   await handler(event(ask('notice')));
-  assert.equal(calls[0].body.model, 'llama-3.3-70b-versatile');
+  assert.equal(calls[0].body.model, 'some-other-model');
+  for (const blank of ['', '   ', '\t\n']) {
+    process.env.GROQ_MODEL = blank;
+    calls = mockFetch([groqReply(route('notice'))]);
+    await handler(event(ask('notice')));
+    assert.equal(calls[0].body.model, 'openai/gpt-oss-120b', JSON.stringify(blank));
+  }
 });
 
 test('a model reply of crisis, urgent or danger returns that id', async function () {
@@ -253,4 +265,157 @@ test('logs hold only a status and a duration, never message text', async functio
   });
   assert.equal(JSON.parse(lines[0]).status, 200);
   assert.equal(JSON.parse(lines[1]).status, 429);
+});
+
+// ---------- fallback reasons: named in the function log, never in the reply ----------
+
+const FALLBACK = { fallback: true };
+const logged = function () { return errorLines.map(function (l) { return JSON.parse(l); }); };
+const groqErrorWith = function (status, error) { return { ok: false, status: status, json: async function () { return { error: error }; } }; };
+
+test('no_key: logged, and the reply is exactly {"fallback":true}', async function () {
+  delete process.env.GROQ_API_KEY;
+  mockFetch([groqReply('{}')]);
+  const res = await handler(event(ask('hearing')));
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body, '{"fallback":true}');
+  assert.deepEqual(logged(), [{ fn: 'chat', fallback_reason: 'no_key' }]);
+});
+
+test('groq_http_<status>: the status, Groq\'s short error code and the model name are logged', async function () {
+  const cases = [
+    [401, { code: 'invalid_api_key', message: 'Invalid API Key', type: 'invalid_request_error' }, 'invalid_api_key'],
+    [400, { code: 'model_decommissioned', message: 'The model has been decommissioned' }, 'model_decommissioned'],
+    [404, { type: 'invalid_request_error', message: 'model not found' }, 'invalid_request_error'],
+    [429, { code: 'rate_limit_exceeded', message: 'slow down' }, 'rate_limit_exceeded'],
+    [500, { message: 'oops' }, null]
+  ];
+  for (const c of cases) {
+    errorLines = [];
+    mockFetch([groqErrorWith(c[0], c[1])]);
+    const res = await handler(event(ask('hearing')));
+    assert.equal(res.body, '{"fallback":true}');
+    assert.deepEqual(logged(), [{ fn: 'chat', fallback_reason: 'groq_http_' + c[0], groq_code: c[2], model: 'openai/gpt-oss-120b' }], String(c[0]));
+  }
+});
+
+test('groq_http_<status> names the model the function actually used', async function () {
+  process.env.GROQ_MODEL = ' retired-model ';
+  mockFetch([groqErrorWith(404, { code: 'model_not_found' })]);
+  await handler(event(ask('hearing')));
+  assert.equal(logged()[0].model, 'retired-model');
+});
+
+test('a Groq error code that is not a short identifier is not logged', async function () {
+  mockFetch([groqErrorWith(400, { code: 'my secret question about Jordan', type: 'x'.repeat(200) })]);
+  await handler(event(ask('hearing')));
+  assert.equal(logged()[0].groq_code, null);
+});
+
+test('a 400 about response_format that fails again on the retry logs the retry\'s status', async function () {
+  mockFetch([groqError(400, 'bad response_format'), groqErrorWith(404, { code: 'model_not_found' })]);
+  const res = await handler(event(ask('hearing')));
+  assert.equal(res.body, '{"fallback":true}');
+  assert.deepEqual(reasons(), ['groq_http_404']);
+});
+
+test('groq_body_not_json: a 200 whose body cannot be parsed', async function () {
+  mockFetch([{ ok: true, status: 200, json: async function () { throw new SyntaxError('Unexpected token <'); } }]);
+  const res = await handler(event(ask('hearing')));
+  assert.equal(res.body, '{"fallback":true}');
+  assert.deepEqual(reasons(), ['groq_body_not_json']);
+});
+
+test('model_reply_not_json: text, an empty reply, and no choices', async function () {
+  mockFetch([groqReply('The hearing is the first court date.')]);
+  assert.deepEqual(parse(await handler(event(ask('hearing')))), FALLBACK);
+  mockFetch([{ ok: true, status: 200, json: async function () { return { choices: [] }; } }]);
+  assert.deepEqual(parse(await handler(event(ask('hearing')))), FALLBACK);
+  assert.deepEqual(reasons(), ['model_reply_not_json', 'model_reply_not_json']);
+});
+
+test('model_reply_no_intent: JSON with no usable intent', async function () {
+  for (const content of ['{"language":"en"}', '[1,2]', '{"intent":5}', 'null']) {
+    mockFetch([groqReply(content)]);
+    assert.deepEqual(parse(await handler(event(ask('hearing')))), FALLBACK, content);
+  }
+  assert.deepEqual(reasons(), ['model_reply_no_intent', 'model_reply_no_intent', 'model_reply_no_intent', 'model_reply_no_intent']);
+});
+
+test('intent_not_in_list: a well-formed reply naming an id that is not approved', async function () {
+  mockFetch([groqReply(route('tell_a_joke'))]);
+  const res = await handler(event(ask('joke')));
+  assert.equal(res.body, '{"fallback":true}');
+  assert.deepEqual(logged(), [{ fn: 'chat', fallback_reason: 'intent_not_in_list' }]);
+});
+
+test('timeout and fetch_error are told apart', async function () {
+  const timeout = new Error('The operation was aborted due to timeout'); timeout.name = 'TimeoutError';
+  mockFetch([timeout]);
+  assert.equal((await handler(event(ask('hearing')))).body, '{"fallback":true}');
+  mockFetch([new TypeError('fetch failed')]);
+  assert.equal((await handler(event(ask('hearing')))).body, '{"fallback":true}');
+  assert.deepEqual(logged(), [
+    { fn: 'chat', fallback_reason: 'timeout' },
+    { fn: 'chat', fallback_reason: 'fetch_error', err: 'TypeError' }
+  ]);
+});
+
+test('rate_limited: logged, 429 with the same fallback body as before', async function () {
+  mockFetch([groqReply(route('hearing'))]);
+  const ip = '203.0.113.77';
+  for (let i = 0; i < 20; i++) await handler(event(ask('hearing'), { ip: ip }));
+  assert.deepEqual(errorLines, []);
+  const res = await handler(event(ask('hearing'), { ip: ip }));
+  assert.equal(res.statusCode, 429);
+  assert.deepEqual(parse(res), { error: 'rate_limited', fallback: true });
+  assert.deepEqual(logged(), [{ fn: 'chat', fallback_reason: 'rate_limited' }]);
+});
+
+test('a successful answer and a bad request write nothing to console.error', async function () {
+  mockFetch([groqReply(route('miss'))]);
+  await handler(event(ask('miss')));
+  await handler(event('not json'));
+  await handler(event(ask('hi'), { method: 'GET' }));
+  assert.deepEqual(errorLines, []);
+});
+
+test('nothing logged contains the key, the question, or Groq\'s message text, on any fallback path', async function () {
+  const QUESTION = 'my secret question about Jordan at 12 Elm Street';
+  const GROQ_TEXT = 'Groq says: the request about Jordan was refused';
+  const out = [];
+  console.log.mock.mockImplementation(function (s) { out.push(String(s)); });
+  console.error.mock.mockImplementation(function (s) { out.push(String(s)); });
+  const timeout = new Error('timeout for ' + QUESTION); timeout.name = 'TimeoutError';
+  const paths = [
+    [groqErrorWith(401, { code: 'invalid_api_key', message: GROQ_TEXT })],
+    [groqErrorWith(400, { message: GROQ_TEXT + ' response_format' }), groqErrorWith(404, { message: GROQ_TEXT })],
+    [groqErrorWith(429, { code: GROQ_TEXT, message: GROQ_TEXT })],
+    [{ ok: true, status: 200, json: async function () { throw new Error(GROQ_TEXT + QUESTION); } }],
+    [groqReply(GROQ_TEXT + ' ' + QUESTION)],
+    [groqReply('{"language":"en","note":"' + GROQ_TEXT + '"}')],
+    [groqReply(JSON.stringify({ intent: GROQ_TEXT + QUESTION }))],
+    [timeout],
+    [new Error('boom ' + QUESTION + ' test-key-not-real')]
+  ];
+  for (const responses of paths) {
+    mockFetch(responses);
+    const res = await handler(event(ask(QUESTION)));
+    assert.equal(res.body, '{"fallback":true}');
+  }
+  delete process.env.GROQ_API_KEY;
+  assert.equal((await handler(event(ask(QUESTION)))).body, '{"fallback":true}');
+  process.env.GROQ_API_KEY = 'test-key-not-real';
+
+  assert.ok(out.length >= paths.length + 1);
+  const joined = out.join('\n');
+  ['test-key-not-real', 'secret', 'Jordan', 'Elm Street', 'Groq says', 'refused', 'Bearer'].forEach(function (needle) {
+    assert.ok(!joined.includes(needle), 'log contains ' + needle);
+  });
+  // Every console.error line is one JSON object of short codes: nothing free-form.
+  errorLines.forEach(function (l) {
+    const o = JSON.parse(l);
+    Object.keys(o).forEach(function (k) { assert.ok(['fn', 'fallback_reason', 'groq_code', 'model', 'err'].indexOf(k) > -1, k); });
+    assert.ok(/^[a-z0-9_]+$/.test(o.fallback_reason));
+  });
 });
