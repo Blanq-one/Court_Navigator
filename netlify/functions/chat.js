@@ -1,13 +1,14 @@
 // Court Navigator router. It never writes answers. It only picks WHICH approved answer fits the
 // question; the page shows its own pre-written text for that id. Any failure returns
-// { fallback: true } so the page can use its built-in rule-based routing instead.
+// { fallback: true } so the page can use its built-in rule-based routing instead; the reason goes to the
+// function log (console.error), never to the browser.
 // No dependencies; uses Node's built-in fetch. Same origin only, so no CORS headers.
 'use strict';
 
 const INTENTS = require('./intents.js');
 
 const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 const TIMEOUT_MS = 8000;
 const MAX_MESSAGES = 6;
 const MAX_TEXT = 500;
@@ -80,6 +81,31 @@ function rateLimited(ip) {
   return limited;
 }
 
+// ---------- fallbacks ----------
+// Every fallback is named in the function log with console.error: a short reason code, Groq's own short
+// error code and the model name where they apply. Never the key, the question, or any message text.
+// The browser still receives exactly {"fallback":true}.
+function fallback(reason, extra) {
+  console.error(JSON.stringify(Object.assign({ fn: 'chat', fallback_reason: reason }, extra || {})));
+  return respond(200, { fallback: true });
+}
+
+// Groq's error.code or error.type when it is a short identifier (for example model_decommissioned). Nothing else.
+function groqCode(body) {
+  const e = isObj(body) ? body.error : null;
+  const c = isObj(e) ? (e.code || e.type) : null;
+  return typeof c === 'string' && /^[a-z0-9_.-]{1,60}$/i.test(c) ? c : null;
+}
+
+async function readJson(res) {
+  try { return await res.json(); } catch (e) { return null; }
+}
+
+// GROQ_MODEL when it has a value; empty or whitespace-only counts as unset.
+function modelName() {
+  return String(process.env.GROQ_MODEL || '').trim() || DEFAULT_MODEL;
+}
+
 // ---------- model call ----------
 // The system prompt, then the person's messages. Back-to-back turns from the same role are merged.
 function apiMessages(messages) {
@@ -97,14 +123,15 @@ function checkOutput(data) {
   let text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
   text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let parsed;
-  try { parsed = JSON.parse(text); } catch (e) { return { fallback: true }; }
-  if (!isObj(parsed) || typeof parsed.intent !== 'string' || IDS.indexOf(parsed.intent) < 0) return { fallback: true };
+  try { parsed = JSON.parse(text); } catch (e) { return { fallback: true, reason: 'model_reply_not_json' }; }
+  if (!isObj(parsed) || typeof parsed.intent !== 'string') return { fallback: true, reason: 'model_reply_no_intent' };
+  if (IDS.indexOf(parsed.intent) < 0) return { fallback: true, reason: 'intent_not_in_list' };
   const lang = typeof parsed.language === 'string' && /^[a-z]{2}$/i.test(parsed.language.trim()) ? parsed.language.trim().toLowerCase() : 'en';
   return { intent: parsed.intent, language: lang, fallback: false };
 }
 
 function callGroq(key, messages, signal, withJsonMode) {
-  const body = { model: process.env.GROQ_MODEL || DEFAULT_MODEL, messages: apiMessages(messages), temperature: 0 };
+  const body = { model: modelName(), messages: apiMessages(messages), temperature: 0 };
   if (withJsonMode) body.response_format = { type: 'json_object' };
   return fetch(API_URL, {
     method: 'POST',
@@ -114,38 +141,49 @@ function callGroq(key, messages, signal, withJsonMode) {
   });
 }
 
-// True when a 400 is about response_format (model does not support JSON mode). The text is only inspected, never logged.
-async function complainsAboutResponseFormat(res) {
-  try { return /response_format/i.test(JSON.stringify(await res.json())); } catch (e) { return false; }
-}
-
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return respond(405, { error: 'method_not_allowed' }, { Allow: 'POST' });
 
   const messages = parseInput(event);
   if (!messages) return respond(400, { error: 'bad_request' });
 
-  if (rateLimited(clientIp(event))) return respond(429, { error: 'rate_limited', fallback: true });
+  if (rateLimited(clientIp(event))) {
+    console.error(JSON.stringify({ fn: 'chat', fallback_reason: 'rate_limited' }));
+    return respond(429, { error: 'rate_limited', fallback: true });
+  }
 
   const started = Date.now();
   const key = process.env.GROQ_API_KEY;
-  if (!key) { log('no_key', started); return respond(200, { fallback: true }); }
+  if (!key) { log('no_key', started); return fallback('no_key'); }
 
   let status = 'error';
   try {
     const signal = AbortSignal.timeout(TIMEOUT_MS); // one 8 second budget, shared with the retry
     let res = await callGroq(key, messages, signal, true);
     status = res.status;
-    if (res.status === 400 && await complainsAboutResponseFormat(res)) {
-      res = await callGroq(key, messages, signal, false); // retry ONCE without JSON mode
-      status = res.status;
+    let errBody = null;
+    if (res.status === 400) {
+      // Only inspected, never logged: a 400 about response_format means the model has no JSON mode.
+      errBody = await readJson(res);
+      if (/response_format/i.test(JSON.stringify(errBody))) {
+        res = await callGroq(key, messages, signal, false); // retry ONCE without JSON mode
+        status = res.status;
+        errBody = null;
+      }
     }
-    // Any non-200 (including 400, 401 and 429) falls back. Only the status code is logged, never text.
-    if (res.status !== 200) return respond(200, { fallback: true });
-    return respond(200, checkOutput(await res.json()));
+    // Any non-200 (including 400, 401 and 429) falls back. The log gets the status, Groq's short error code and the model.
+    if (res.status !== 200) {
+      if (errBody === null) errBody = await readJson(res);
+      return fallback('groq_http_' + res.status, { groq_code: groqCode(errBody), model: modelName() });
+    }
+    let data;
+    try { data = await res.json(); } catch (e) { return fallback('groq_body_not_json'); }
+    const out = checkOutput(data);
+    if (out.fallback) return fallback(out.reason);
+    return respond(200, out);
   } catch (e) {
     status = e && e.name === 'TimeoutError' ? 'timeout' : 'error';
-    return respond(200, { fallback: true });
+    return status === 'timeout' ? fallback('timeout') : fallback('fetch_error', { err: e && e.name });
   } finally {
     log(status, started);
   }

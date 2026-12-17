@@ -97,7 +97,7 @@ Pick a long random string, at least 32 characters (a password manager's "generat
 | `UNSUB_SECRET` | The long random string from step 8 |
 | `SITE_URL` | Your live site address with no slash on the end, for example `https://court-nav.netlify.app` |
 | `GROQ_API_KEY` | Your Groq API key (see "Groq: the assistant's question matching" below). Mark it as a secret. |
-| `GROQ_MODEL` | Optional. Leave it out to use the default model. |
+| `GROQ_MODEL` | Optional. Leave it out (or empty) to use the default model, `openai/gpt-oss-120b`. |
 
 3. Make sure each variable is available to **Functions** (leave the scopes on their default of "All scopes", or tick **Functions**).
 
@@ -107,7 +107,7 @@ The assistant uses Groq's API only to match what someone types to one of our pre
 
 1. Create a Groq API key at console.groq.com (**API Keys**).
 2. Add `GROQ_API_KEY` in Netlify under **Environment variables** and mark it as a secret.
-3. Optionally set `GROQ_MODEL` if the default model is retired.
+3. Optionally set `GROQ_MODEL` (default `openai/gpt-oss-120b`) if the default model is retired. When answers fall back, the Netlify function log for `chat` shows a `fallback_reason` (for example `no_key` or `groq_http_400` with Groq's error code and the model name).
 
 Free-tier Groq has rate limits per minute and per day. When a limit is hit, or Groq is unreachable or the key is missing, the site silently uses the built-in rule-based assistant, so people still get an approved answer.
 
