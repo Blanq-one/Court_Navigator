@@ -90,7 +90,7 @@ tests/contrast.test.js, contrast-check.mjs  AA contrast for notice, tag, gold an
 tests/eval-cases.json              the 86 evaluation questions with expected ids
 tests/router-eval.mjs              router evaluation against the live site (not part of node --test)
 tests/build-eval-report.mjs        builds docs/evaluation-results.md
-docs/evaluation-results.md         evaluation results (rules results now; router section says "not run yet")
+docs/evaluation-results.md         evaluation results (keyword rules, and the live router run of December 17, 2026)
 docs/evaluation-notes.md           hand-written findings included in the results
 tests/court.test.js                COURT flags stay off, no unapproved phone numbers
 tests/eval-questions.md            questions to try by hand on the live site, with expected results
@@ -110,7 +110,7 @@ node --test
 
 This needs only Node 18 or newer. There are no dependencies and no network calls (Groq and Supabase are mocked). The suite covers the safety outcome table, routing for every question in `tests/eval-questions.md`, the router, the account functions and the consent check.
 
-The router evaluation against the live AI is separate, because it calls the live site and takes about 45 minutes (86 questions, 31 seconds apart): `node tests/router-eval.mjs`, then `node tests/build-eval-report.mjs`. It has not completed yet (see `docs/evaluation-results.md`).
+The router evaluation against the live AI is separate, because it calls the live site and takes about 45 minutes (86 questions, 31 seconds apart): `node tests/router-eval.mjs`, then `node tests/build-eval-report.mjs`. The router was evaluated on December 17, 2026 against the production site: 86 questions answered, 0 fallbacks, 72 of 86 expected ids returned (see `docs/evaluation-results.md`).
 
 ## Setup for accounts and reminders
 
@@ -149,7 +149,7 @@ The links are in the footer of the site. The team checked the source pages on De
 - The AI router needs a Groq key. Without it, the keyword rules answer.
 - The keyword rules are weaker than the router for some questions (for example "Who can help me for free?" and "Can the clerk give me legal advice?" fall through to "I don’t have that in the court sources" offline). `tests/rules.test.js` records exactly what the rules return.
 - Safety words are matched for English, Spanish and Portuguese. Other languages rely on the AI router.
-- The on-device safety rules can give a safety reply to everyday messages ("I don't want to live in this apartment anymore", "I'm in danger of losing my home") and can miss distress or utility problems with no keyword ("The heat is not working", "I feel desperate"). See `docs/evaluation-results.md`. The live router has not been evaluated yet.
+- The on-device safety rules can give a safety reply to everyday messages ("I don't want to live in this apartment anymore", "I'm in danger of losing my home") and can miss distress or utility problems with no keyword ("The heat is not working", "I feel desperate"). See `docs/evaluation-results.md`. The live router was evaluated on December 17, 2026 (see `docs/evaluation-results.md`).
 - The Burmese label in step 3 uses the device's Myanmar font. It was checked on one Windows computer.
 - Text message reminders are not built.
 
