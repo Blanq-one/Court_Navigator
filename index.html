@@ -103,6 +103,8 @@ header.site .wrap{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:cente
 .brand .mark{width:40px;height:40px;border-radius:0;background:var(--on-navy);color:var(--navy);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;flex:none}
 .brand b{font-family:var(--serif);font-size:1.5rem;line-height:1.1;display:block}
 .brand span{display:block;font-size:.95rem;color:var(--on-navy-muted)}
+a.brand{color:inherit;text-decoration:none;min-height:44px}
+a.brand:hover b{text-decoration:underline;text-underline-offset:.2em}
 .safenote{margin:0 0 .6rem;padding:.5rem .7rem;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px}
 .letter{border:1px solid var(--line);padding:.8rem 1rem;margin:.6rem 0;background:var(--surface,transparent)}
 .letter p{margin:.7rem 0}
@@ -396,10 +398,10 @@ dialog.tour::backdrop{background:rgba(0,0,0,.6);animation:tourfade .15s linear}
 <header class="site">
   <div class="wrap">
     <!-- An organization logo could go here later. None is used today. -->
-    <div class="brand">
+    <a class="brand" href="#learn" aria-label="Court Navigator, go to the Learn page">
       <div class="mark" aria-hidden="true">CN</div>
       <div><b>Court Navigator</b><span>Eviction information for Indiana tenants</span></div>
-    </div>
+    </a>
     <form class="sitesearch" id="siteSearch" role="search">
       <label for="siteQ" class="sr">Search the site</label>
       <input id="siteQ" type="search" enterkeyhint="search" placeholder="Search topics" autocomplete="off">
@@ -1731,6 +1733,9 @@ $('#fSave').addEventListener('click',function(e){
   e.preventDefault();var d=$('#privacy');
   if(d){d.open=true;d.scrollIntoView()}else toast('Nothing is saved unless you sign in to keep your plan. We never save your chat.',6000);
 });
+
+/* the header logo and title: already on Learn, the hash does not change, so scroll to the top by hand */
+$('a.brand').addEventListener('click',function(e){if(location.hash==='#learn'){e.preventDefault();window.scrollTo(0,0)}});
 
 /* ---------- routing on the hash ---------- */
 var VIEWS=['learn','my-case','ask','court'];
