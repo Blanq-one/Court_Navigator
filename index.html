@@ -873,7 +873,7 @@ function renderCase(){
     h=h.replace(/<div class="row">(?:(?!<div class="row">)[\s\S])*<\/div><\/form>$/,'<div class="row"><button class="btn primary" type="submit">Save and back to my plan</button><button class="btn" type="button" data-cancel>Cancel</button></div></form>');
   }
   h+='</div>';
-  if(s===1&&!state.editing)h+='<div class="notice info" id="demoNotice"'+(demoHidden()?' hidden':'')+' style="max-width:34rem;margin-top:1rem" role="note"><p><strong>Presenting? Skip the questions.</strong> Load a sample tenant, Jordan, with a hearing coming up, a few things in the way, and some documents already gathered.</p><p><button class="btn small primary" type="button" id="loadDemo" style="margin-top:.5rem">Load Jordan’s demo case</button></p></div>';
+  if(s===1&&!state.editing)h+='<div class="notice info" id="demoNotice"'+(demoBannerHidden()?' hidden':'')+' style="max-width:34rem;margin-top:1rem" role="note"><p><strong>Presenting? Skip the questions.</strong> Load a sample tenant, Jordan, with a hearing coming up, a few things in the way, and some documents already gathered.</p><p><button class="btn small primary" type="button" id="loadDemo" style="margin-top:.5rem">Load Jordan’s demo case</button></p></div>';
   el.innerHTML=h;
   var ld=$('#loadDemo');if(ld)ld.addEventListener('click',loadDemo);
   var ap=$('#alsoPapers');if(ap)ap.addEventListener('click',function(){state.situation='papers';renderCase();var hd=$('#hd');if(hd)hd.focus()});
@@ -912,7 +912,7 @@ function renderCase(){
 }
 function isoIn(n){var d=addDays(TODAY,n);d=courtDay(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadDemo(){
-  if(demoHidden())return;
+  if(demoBannerHidden())return;
   clearTimeout(acct.timer);state.demo=true;
   state.signedIn=true;state.name='Jordan';state.phone='(260) 555-0123';
   state.situation='papers';state.hearing=isoIn(6);state.unknownDate=false;
@@ -1092,10 +1092,12 @@ function planRow(){
 }
 /* the demo buttons show only when signed out, or when accounts are not configured */
 function demoHidden(){return !DEMO_MODE||(ACCOUNTS&&!!acct.user)}
+/* the "Presenting?" banner on My plan step 1 and its button show on the normal link too, but still not for a signed-in user */
+function demoBannerHidden(){return !!(ACCOUNTS&&acct.user)}
 function refreshDemo(){
   var h=demoHidden(),n=$('#demoNotice'),b=$('#loadDemo2'),ds=$('#demoScript');
   if(ds)ds.hidden=!DEMO_MODE;
-  if(n)n.hidden=h;
+  if(n)n.hidden=demoBannerHidden();
   if(b&&b.parentNode)b.parentNode.hidden=h;
 }
 function hearingOk(){return !!state.hearing&&daysUntil(state.hearing)>=0}
